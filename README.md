@@ -22,24 +22,26 @@ En ligne : https://dusol-global.github.io/dusol-site/
 
 ## Modifier le contenu sans coder : l'éditeur visuel
 
-L'équipe modifie les actualités, l'événement à la une, les vidéos et les coordonnées depuis
-**Pages CMS**, un éditeur en ligne relié à ce dépôt.
+L'équipe modifie les actualités, les programmes, les projets, l'événement à la une, les vidéos et
+les coordonnées depuis **Pages CMS** (https://app.pagescms.org), un éditeur en ligne relié à ce dépôt.
+Photos et vidéos se chargent directement depuis l'éditeur.
 
-1. Se connecter sur https://app.pagescms.org avec son compte GitHub
-   (chaque personne doit être invitée sur le dépôt : Settings → Collaborators).
-2. Choisir le dépôt `dusol-site`, branche `main`.
-3. Modifier une rubrique, puis cliquer sur **Save**.
-4. Le site se met à jour tout seul en deux à trois minutes (onglet **Actions** du dépôt pour suivre).
+**Mode d'emploi complet pour l'équipe : [GUIDE-EDITION.md](GUIDE-EDITION.md).**
 
 | Rubrique de l'éditeur | Ce qu'elle change | Fichier |
 | --- | --- | --- |
-| Actualités | Cartes de la page Actualités ; une page par actualité qui a un texte complet | `contenu/actualites/*.md` |
-| Événement à la une | Bloc de l'accueil, compte à rebours, présentation et programme | `contenu/donnees/evenement.yml` |
-| Vidéos sur nos réseaux | Cartes « Nos autres vidéos » | `contenu/donnees/videos.yml` |
+| Actualités | Cartes de la page Actualités ; une page par actualité qui a un texte, des photos ou des vidéos | `contenu/actualites/*.md` |
+| Programmes | Liste de la page Programmes ; une page par programme détaillé | `contenu/programmes/*.md` |
+| Projets | Projets de la page Programmes et de la page de leur programme ; une page par projet détaillé | `contenu/projets/*.md` |
+| Événement à la une | Bloc de l'accueil, compte à rebours, programme, affiche, photos et vidéos | `contenu/donnees/evenement.yml` |
+| Vidéos | Vidéo principale (accueil, Actualités) et vidéothèque | `contenu/donnees/videos.yml` |
 | Coordonnées et réseaux sociaux | Courriel, téléphones, liens des réseaux, partout sur le site | `contenu/donnees/site.yml` |
 
-Les photos ajoutées depuis l'éditeur vont dans `img/actualites/` et sont réduites automatiquement.
-Une actualité cochée « Brouillon » n'est pas publiée.
+Les photos chargées vont dans `medias/images/` (réduites et remises à l'endroit automatiquement),
+les vidéos dans `medias/videos/`. Une vidéo peut aussi être un lien (YouTube, Facebook, Instagram,
+TikTok, Vimeo, LinkedIn, X) : son lecteur ne se charge qu'au clic, et son image d'aperçu est
+récupérée automatiquement quand la plateforme le permet (`medias/apercus/`).
+Une fiche cochée « Brouillon » n'est pas publiée.
 
 ## Modifier le site (personne technique)
 
@@ -49,6 +51,9 @@ Les pages à la racine sont **générées** : ne les modifiez pas directement.
   la page (titre, description, photo d'en-tête, page suivante). Les repères `{{...}}` sont remplacés
   par les contenus de l'éditeur visuel.
 - En-tête, menu, pied de page, métadonnées et rendu des contenus : `outils/construire.py`.
+- Photos, galeries, lecteurs vidéo et images d'aperçu : `outils/medias.py`
+  (aperçus des vidéos chargées tirés avec ffmpeg, installé par l'action GitHub).
+- Champs de l'éditeur visuel : `.pages.yml`.
 - Styles : `assets/css/dusol.css`. Comportements (jeu de semis, carte, ODD, module de don…) : `assets/js/dusol.js`.
 
 Pour vérifier en local :
@@ -80,7 +85,7 @@ Carte du Togo : limites régionales geoBoundaries, d'après © contributeurs d'O
 
 - Adresses Instagram et TikTok (rubrique « Coordonnées et réseaux sociaux »).
 - Coûts unitaires du module de don (`CAUSES` dans `assets/js/dusol.js`), aujourd'hui indicatifs.
-- Présentation du programme SolVie et titres des vidéos Facebook.
+- Présentation du programme SolVie, titres et images d'aperçu des vidéos Facebook (rubrique « Vidéos »).
 
 ## Publication avec GitHub Pages
 

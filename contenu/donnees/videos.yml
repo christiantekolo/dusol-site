@@ -1,14 +1,28 @@
-# Vidéos publiées sur nos réseaux, affichées sur la page Actualités et vidéos.
+# Vidéos du site, modifiables depuis l'éditeur visuel (rubrique « Vidéos »).
+# Chaque vidéo est soit chargée sur le site (fichier), soit liée depuis un réseau (adresse).
+
+# Vidéo principale, affichée en grand sur l'accueil et sur la page Actualités et vidéos.
+une:
+  titre: "Sous nos pieds, des travailleurs infatigables."
+  fichier: /video/vers-de-terre.mp4
+  apercu: /img/video-vers-de-terre.jpg
+  description_video: "Vidéo DuSol : les vers de terre, travailleurs du sol"
+  texte: Jour et nuit, les vers de terre travaillent le sol. Une vidéo DuSol, réalisée avec Graines d'Espoir, pour comprendre pourquoi un sol vivant est un sol fertile.
+  points:
+    - titre: Ils creusent des galeries
+      detail: L'air et l'eau de pluie pénètrent le sol, les racines descendent plus loin.
+    - titre: Ils fabriquent un engrais naturel
+      detail: Leurs déjections sont plus riches en azote, en phosphore et en potassium que la terre qui les entoure.
+    - titre: Ils retournent la terre
+      detail: Des dizaines de tonnes de terre par hectare, chaque année.
+
+# Autres vidéos, affichées sous la vidéo principale, de la première à la dernière.
 videos:
   - titre: Vidéo DuSol
-    plateforme: facebook
     adresse: https://www.facebook.com/share/v/14uuVJCZ844/
   - titre: Vidéo DuSol
-    plateforme: facebook
     adresse: https://www.facebook.com/share/v/1Dw2BFrmsW/
   - titre: Vidéo DuSol
-    plateforme: facebook
     adresse: https://www.facebook.com/share/v/1CcqBeXRW1/
   - titre: Publication vidéo
-    plateforme: x
     adresse: https://x.com/DuSol_tg/status/2123836455617278203

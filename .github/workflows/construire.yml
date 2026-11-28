@@ -26,11 +26,13 @@ jobs:
           cache: pip
           cache-dependency-path: outils/requirements.txt
       - run: pip install -r outils/requirements.txt
+      - name: Outil d'aperçu des vidéos (ffmpeg)
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
       - run: python3 outils/construire.py
       - name: Enregistrer les pages reconstruites
         if: github.event_name != 'pull_request'
         run: |
-          git add -A -- '*.html' sitemap.xml robots.txt img/actualites
+          git add -A -- '*.html' sitemap.xml robots.txt img/actualites medias
           if git diff --cached --quiet; then
             echo "Pages déjà à jour."
             exit 0

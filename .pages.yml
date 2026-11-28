@@ -1,14 +1,22 @@
 # Configuration de l'éditeur visuel Pages CMS (https://app.pagescms.org).
 # Chaque enregistrement crée une modification dans le dépôt ; l'action GitHub
 # « Construire le site » reconstruit alors les pages et les met en ligne.
+# Mode d'emploi pour l'équipe : GUIDE-EDITION.md
 
 media:
-  input: img/actualites
-  output: /img/actualites
-  categories: [image]
-  rename: safe
+  - name: images
+    label: Photos
+    input: medias/images
+    output: /medias/images
+    extensions: [jpg, jpeg, png, webp, svg]
+  - name: videos
+    label: Vidéos
+    input: medias/videos
+    output: /medias/videos
+    extensions: [mp4, m4v, mov, webm]
 
 content:
+  # ------------------------------------------------------------------ Actualités
   - name: actualites
     label: Actualités
     type: collection
@@ -40,20 +48,67 @@ content:
         label: Résumé
         type: text
         required: true
-        description: Deux ou trois phrases, affichées sur la carte de l'actualité.
+        description: Deux ou trois phrases, affichées sur la carte de l'actualité et en haut de l'article.
         options: { maxlength: 400 }
-      - name: photo
-        label: Photo (facultatif)
+      - &photo
+        name: photo
+        label: Photo principale (facultatif)
         type: image
-        description: Une photo horizontale. Les photos trop lourdes sont réduites automatiquement.
-      - name: description_photo
-        label: Description de la photo
+        description: "Une photo horizontale, en JPG ou PNG. Elle sert de fond à la carte et d'en-tête à l'article. Sans photo principale, le site prend la première photo de la galerie."
+        options: { media: images }
+      - &description_photo
+        name: description_photo
+        label: Description de la photo principale
         type: string
-        description: Ce que montre la photo, pour les personnes malvoyantes.
+        description: Ce que montre la photo, en une phrase, pour les personnes malvoyantes.
       - name: citation
         label: Citation (facultatif)
         type: string
         description: Sans guillemets, ils sont ajoutés automatiquement.
+      - name: body
+        label: Texte complet de l'article (facultatif)
+        type: rich-text
+        description: "Vous pouvez insérer des photos dans le texte (bouton image de la barre d'outils). Pour insérer une vidéo dans le texte, collez son lien seul sur une ligne."
+        options: { format: markdown, media: images }
+      - &galerie
+        name: galerie
+        label: Galerie de photos (facultatif)
+        type: object
+        list: true
+        description: "Cliquez sur « Ajouter » pour chaque photo. Les visiteurs peuvent les agrandir et les faire défiler."
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            options: { media: images }
+          - name: legende
+            label: Légende (facultatif)
+            type: string
+            description: Ce que montre la photo. Affichée sous la photo.
+      - &videos
+        name: videos
+        label: Vidéos (facultatif)
+        type: object
+        list: true
+        description: "Pour chaque vidéo, chargez le fichier OU collez le lien de la vidéo publiée sur un réseau. Les deux à la fois : le fichier est utilisé."
+        fields:
+          - name: titre
+            label: Titre de la vidéo
+            type: string
+          - name: fichier
+            label: Vidéo à charger sur le site
+            type: file
+            description: "Fichier MP4 de préférence, 50 Mo au maximum. Au-delà, publiez la vidéo sur YouTube ou Facebook et collez son lien ci-dessous."
+            options: { media: videos }
+          - name: adresse
+            label: Ou lien de la vidéo
+            type: string
+            description: "Lien YouTube, Facebook, Instagram, TikTok, Vimeo, LinkedIn ou X, copié depuis le bouton « Partager »."
+          - name: apercu
+            label: Image d'aperçu (facultatif)
+            type: image
+            description: "Image affichée avant la lecture. Pour une vidéo chargée, YouTube, Vimeo ou TikTok, elle est trouvée automatiquement. Conseillée pour Facebook, Instagram, X et LinkedIn."
+            options: { media: images }
       - name: lien_texte
         label: Texte d'un lien (facultatif)
         type: string
@@ -62,15 +117,119 @@ content:
         label: Adresse du lien
         type: string
         description: "Une page du site (programmes.html, contact.html…) ou une adresse complète commençant par https://."
-      - name: brouillon
+      - &brouillon
+        name: brouillon
         label: Brouillon (ne pas publier)
         type: boolean
-      - name: body
-        label: Texte complet de l'article (facultatif)
-        type: rich-text
-        description: Si ce texte est rempli, l'actualité a sa propre page avec un bouton « Lire l'article ».
-        options: { format: markdown }
+        description: Cochez pour préparer le contenu sans le mettre en ligne.
 
+  # ------------------------------------------------------------------ Programmes
+  - name: programmes
+    label: Programmes
+    type: collection
+    path: contenu/programmes
+    filename: "{primary}.md"
+    format: yaml-frontmatter
+    view:
+      primary: nom
+      fields: [nom, sous_titre, ordre]
+      sort: ordre
+      order: asc
+    fields:
+      - name: nom
+        label: Nom du programme
+        type: string
+        required: true
+        description: "Par exemple « TerraSol Avenir »."
+      - name: sous_titre
+        label: Sous-titre
+        type: string
+        description: "Par exemple « Agriculture régénératrice »."
+      - &ordre
+        name: ordre
+        label: Position dans la liste
+        type: number
+        description: "1 pour le premier, 2 pour le deuxième, etc."
+      - name: resume
+        label: Présentation courte
+        type: text
+        required: true
+        description: Une ou deux phrases, affichées dans la liste des programmes.
+        options: { maxlength: 300 }
+      - name: badge
+        label: Mention mise en valeur (facultatif)
+        type: string
+        description: "Par exemple « Régions de la Kara et des Savanes »."
+      - &logo
+        name: logo
+        label: Logo (facultatif)
+        type: image
+        options: { media: images }
+      - &description_logo
+        name: description_logo
+        label: Nom affiché à la place du logo
+        type: string
+        description: Pour les personnes malvoyantes.
+      - name: photo
+        label: Photo principale (facultatif)
+        type: image
+        description: "Photo d'en-tête de la page du programme."
+        options: { media: images }
+      - *description_photo
+      - name: body
+        label: Présentation complète (facultatif)
+        type: rich-text
+        description: "Si ce texte, la galerie ou les vidéos sont remplis, le programme a sa propre page avec un lien « Découvrir le programme »."
+        options: { format: markdown, media: images }
+      - *galerie
+      - *videos
+      - *brouillon
+
+  # ------------------------------------------------------------------ Projets
+  - name: projets
+    label: Projets
+    type: collection
+    path: contenu/projets
+    filename: "{primary}.md"
+    format: yaml-frontmatter
+    view:
+      primary: nom
+      fields: [nom, programme, ordre]
+      sort: ordre
+      order: asc
+    fields:
+      - name: nom
+        label: Nom du projet
+        type: string
+        required: true
+      - name: programme
+        label: Programme de rattachement
+        type: string
+        description: "Le nom exact du programme, par exemple « EDUSOLEJ ». Le projet apparaît alors aussi sur la page de ce programme."
+      - *ordre
+      - name: resume
+        label: Présentation courte
+        type: text
+        required: true
+        description: Deux ou trois phrases, affichées sur la page Programmes.
+        options: { maxlength: 400 }
+      - *logo
+      - *description_logo
+      - name: photo
+        label: Photo principale (facultatif)
+        type: image
+        options: { media: images }
+      - *description_photo
+      - name: body
+        label: Présentation complète (facultatif)
+        type: rich-text
+        description: "Si ce texte, la galerie ou les vidéos sont remplis, le projet a sa propre page avec un lien « Découvrir le projet »."
+        options: { format: markdown, media: images }
+      - *galerie
+      - *videos
+      - *brouillon
+
+  # ------------------------------------------------------------------ Événement à la une
   - name: evenement
     label: Événement à la une
     type: file
@@ -144,38 +303,99 @@ content:
           - name: temps_fort
             label: Temps fort (mis en valeur)
             type: boolean
+      - name: affiche
+        label: Affiche (facultatif)
+        type: image
+        description: "L'affiche de l'événement, affichée avec les photos et vidéos sur la page Actualités."
+        options: { media: images }
+      - name: description_affiche
+        label: Description de l'affiche
+        type: string
+        description: "Par exemple « Affiche de la Journée mondiale des sols 2026 »."
+      - name: titre_medias
+        label: Titre de la partie photos et vidéos (facultatif)
+        type: string
+        description: "Par défaut : « La journée en images. »"
+      - *galerie
+      - *videos
 
+  # ------------------------------------------------------------------ Vidéos
   - name: videos
-    label: Vidéos sur nos réseaux
+    label: Vidéos
     type: file
     path: contenu/donnees/videos.yml
     format: yaml
     fields:
-      - name: videos
-        label: Vidéos
+      - name: une
+        label: Vidéo principale (accueil et page Actualités)
         type: object
-        list: true
+        description: "Affichée en grand. Chargez le fichier OU collez le lien de la vidéo."
         fields:
           - name: titre
             label: Titre
             type: string
             required: true
-          - name: plateforme
-            label: Réseau
-            type: select
-            required: true
-            options:
-              values:
-                - { name: facebook, label: Facebook }
-                - { name: x, label: X }
-                - { name: instagram, label: Instagram }
-                - { name: tiktok, label: TikTok }
-                - { name: linkedin, label: LinkedIn }
+          - name: fichier
+            label: Vidéo à charger sur le site
+            type: file
+            description: "Fichier MP4 de préférence, 50 Mo au maximum."
+            options: { media: videos }
           - name: adresse
-            label: Adresse de la vidéo
+            label: Ou lien de la vidéo
+            type: string
+            description: "Lien YouTube, Facebook, Instagram, TikTok, Vimeo, LinkedIn ou X."
+          - name: apercu
+            label: Image d'aperçu (facultatif)
+            type: image
+            options: { media: images }
+          - name: description_video
+            label: Description de la vidéo
+            type: string
+            description: En une phrase, pour les personnes malvoyantes.
+          - name: texte
+            label: Texte à côté de la vidéo
+            type: text
+          - name: points
+            label: Points clés (facultatif)
+            type: object
+            list: true
+            fields:
+              - name: titre
+                label: Point clé
+                type: string
+              - name: detail
+                label: Précision
+                type: string
+      - name: videos
+        label: Vidéothèque (« Nos autres vidéos »)
+        type: object
+        list: true
+        description: "Les vidéos s'affichent dans cet ordre. Glissez-les pour changer l'ordre."
+        fields:
+          - name: titre
+            label: Titre de la vidéo
             type: string
             required: true
+          - name: description
+            label: Courte description (facultatif)
+            type: text
+            options: { maxlength: 240 }
+          - name: fichier
+            label: Vidéo à charger sur le site
+            type: file
+            description: "Fichier MP4 de préférence, 50 Mo au maximum. Au-delà, publiez la vidéo sur YouTube ou Facebook et collez son lien ci-dessous."
+            options: { media: videos }
+          - name: adresse
+            label: Ou lien de la vidéo
+            type: string
+            description: "Lien YouTube, Facebook, Instagram, TikTok, Vimeo, LinkedIn ou X, copié depuis le bouton « Partager »."
+          - name: apercu
+            label: Image d'aperçu (facultatif)
+            type: image
+            description: "Image affichée avant la lecture. Trouvée automatiquement pour une vidéo chargée, YouTube, Vimeo ou TikTok. Conseillée pour Facebook, Instagram, X et LinkedIn."
+            options: { media: images }
 
+  # ------------------------------------------------------------------ Coordonnées
   - name: site
     label: Coordonnées et réseaux sociaux
     type: file
