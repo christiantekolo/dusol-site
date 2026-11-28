@@ -1,0 +1,75 @@
+<!--{"titre": "Faire un don", "description": "Soutenez DuSol : choisissez l'action que vous financez, pépinière, restauration des terres, formation des jeunes ou équipement des productrices, et voyez ce que votre don rend possible.", "suite": "contact", "partage": "img/arrosage-carottes.jpg", "hero": {"photo": "img/arrosage-carottes.jpg", "rubrique": "Faire un don", "h1": ["Chaque don aide", "une <em>terre à revivre.</em>"], "chapo": "Choisissez l'action que vous souhaitez soutenir, puis voyez ce que votre don rend possible sur le terrain."}}-->
+<section class="strate don bande" id="don">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Votre don</p>
+        <h2 class="h2">Choisissez la terre que vous faites revivre.</h2>
+      </div>
+      <p class="intro-txt">Sélectionnez une action, puis faites varier le montant : la parcelle vous montre aussitôt ce que votre don rend possible.</p>
+    </div>
+    <form class="don-app monte-in" id="form-don" novalidate>
+      <div class="causes" role="radiogroup" aria-label="À quoi doit servir votre don ?">
+        <p class="q"><span class="etape num">1</span>Votre don sert à</p>
+        <button class="cause" type="button" role="radio" aria-checked="true" data-c="pepiniere"><img src="img/pepiniere-arrosoir.jpg" alt="" loading="lazy"><span><b>Faire pousser une pépinière</b><span class="s">Des plants pour reboiser et nourrir</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="restaurer"><img src="img/binage-reseau.jpg" alt="" loading="lazy"><span><b>Restaurer une terre dégradée</b><span class="s">Compost, paillage, couverture végétale</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="former"><img src="img/formation-salle.jpg" alt="" loading="lazy"><span><b>Former un jeune ambassadeur</b><span class="s">Des savoirs transmis sur le terrain</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="equiper"><img src="img/arrosage-carottes.jpg" alt="" loading="lazy"><span><b>Équiper une productrice</b><span class="s">Semences et petits outils</span></span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="impact">
+        <div class="scene">
+          <canvas id="parcelle" aria-hidden="true"></canvas>
+          <div class="compteur" aria-live="polite"><b class="num" id="imp-n">20</b><span id="imp-u">plants de pépinière</span></div>
+          <span class="debord num" id="imp-plus" hidden></span>
+        </div>
+        <div class="reglages">
+          <div class="niveau"><p>Votre niveau : <b id="niv-nom">Pousse</b></p><ol id="niv"><li title="Graine"></li><li title="Pousse"></li><li title="Arbre"></li><li title="Forêt"></li></ol></div>
+          <p class="phrase" id="imp-phrase"></p>
+          <div class="reglage">
+            <p class="q"><span class="etape num">2</span>Votre montant</p>
+            <div class="bascule" role="group" aria-label="Fréquence du don">
+              <button type="button" id="don-une" aria-pressed="true">Une fois</button>
+              <button type="button" id="don-mois" aria-pressed="false">Chaque mois</button>
+            </div>
+          </div>
+          <div class="curseur">
+            <label class="saisie" for="don-saisie"><input id="don-saisie" class="num" type="text" inputmode="numeric" value="10 000" aria-label="Montant du don en FCFA"><span>FCFA</span></label>
+            <input id="don-range" type="range" min="0" max="1000" step="1" value="500" aria-label="Faire varier le montant">
+            <div class="montants" id="montants"><button type="button" data-m="1000">1 000</button><button type="button" data-m="5000">5 000</button><button type="button" data-m="10000">10 000</button><button type="button" data-m="25000">25 000</button><button type="button" data-m="50000">50 000</button></div>
+          </div>
+          <button class="btn-don" type="submit" id="btn-don">Faire un don de 10 000 FCFA</button>
+          <div class="merci" id="merci" hidden>
+            <b id="merci-titre">Merci !</b>
+            <span id="merci-txt"></span>
+            <span>Courriel : dusoltogo@gmail.com · Téléphone : +228 91 81 26 18</span>
+          </div>
+          <p class="note">Équivalences indicatives. Le paiement en ligne sera bientôt disponible : en attendant, l'équipe de DuSol Togo vous accompagne pour finaliser votre don.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="strate faq bande">
+  <div class="wrap">
+    <div class="monte-in">
+      <p class="rubrique">Questions fréquentes</p>
+      <h2 class="h2">Donner en toute confiance.</h2>
+    </div>
+    <div class="liste monte-in">
+      <details>
+        <summary>Comment finaliser mon don ?</summary>
+        <p>Le paiement en ligne sera bientôt disponible. En attendant, après avoir choisi votre action et votre montant, contactez l'équipe de DuSol Togo par courriel à <a href="mailto:dusoltogo@gmail.com">dusoltogo@gmail.com</a> ou par téléphone au <a href="tel:+22891812618">+228 91 81 26 18</a> : elle vous indiquera les moyens de paiement disponibles.</p>
+      </details>
+      <details>
+        <summary>Comment sont calculées les équivalences ?</summary>
+        <p>Les équivalences affichées (plants, mètres carrés restaurés, journées de formation, kits) sont indicatives. Elles donnent un ordre de grandeur de ce que votre don rend possible sur le terrain.</p>
+      </details>
+      <details>
+        <summary>Puis-je donner chaque mois ?</summary>
+        <p>Oui. Choisissez « Chaque mois » dans le module de don : vous voyez alors ce que votre soutien représente sur une année. L'équipe de DuSol Togo vous accompagne pour mettre en place un don régulier.</p>
+      </details>
+      <details>
+        <summary>Puis-je soutenir DuSol autrement ?</summary>
+        <p>Oui : en devenant ambassadeur ou partenaire, en nous invitant dans votre école ou votre commune, ou en relayant nos actions sur les réseaux sociaux. <a href="s-engager.html">Découvrir comment s'engager</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
