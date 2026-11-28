@@ -209,13 +209,16 @@
   } else cibles.forEach(function(el){ el.classList.add("vu"); });
   setTimeout(function(){ cibles.forEach(function(el){ if(el.getBoundingClientRect().top<innerHeight) el.classList.add("vu"); }); },2500);
 
-  /* ---------- Compte à rebours de la JMS 2026 (12 décembre 2026, 7 h, heure de Lomé) ---------- */
-  if($("cj")){
-    var debutJms=Date.UTC(2026,11,12,7,0,0), finJms=Date.UTC(2026,11,12,17,0,0), compteEl=document.querySelector(".compte");
+  /* ---------- Compte à rebours de l'événement à la une (dates dans contenu/donnees/evenement.yml) ---------- */
+  var compteEl=document.querySelector(".compte[data-debut]");
+  if(compteEl && $("cj")){
+    var debutJms=Date.parse(compteEl.dataset.debut), finJms=Date.parse(compteEl.dataset.fin);
     var rebours=function(){
       var maintenant=Date.now();
       if(maintenant>=debutJms){
-        compteEl.innerHTML=maintenant<finJms?'<p class="etat-jms">C’est aujourd’hui, à l’Amphi d’Unipod Togo.</p>':'<p class="etat-jms">L’édition 2026 a eu lieu le 12 décembre. Merci à toutes et à tous.</p>';
+        var etat=document.createElement("p"); etat.className="etat-jms";
+        etat.textContent=maintenant<finJms?compteEl.dataset.enCours:compteEl.dataset.termine;
+        compteEl.replaceChildren(etat);
         clearInterval(minuteurJms); return;
       }
       var s=Math.floor((debutJms-maintenant)/1000);
@@ -258,7 +261,7 @@
       err.hidden=true;
       var sujet=objet.options[objet.selectedIndex].text+" · "+nom;
       var corps=msg+"\n\n"+nom+($("fc-org").value.trim()?"\n"+$("fc-org").value.trim():"");
-      location.href="mailto:dusoltogo@gmail.com?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(corps);
+      location.href="mailto:"+(fc.dataset.courriel||"dusoltogo@gmail.com")+"?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(corps);
       $("fc-ok").hidden=false;
     });
   }

@@ -1,0 +1,206 @@
+# Configuration de l'éditeur visuel Pages CMS (https://app.pagescms.org).
+# Chaque enregistrement crée une modification dans le dépôt ; l'action GitHub
+# « Construire le site » reconstruit alors les pages et les met en ligne.
+
+media:
+  input: img/actualites
+  output: /img/actualites
+  categories: [image]
+  rename: safe
+
+content:
+  - name: actualites
+    label: Actualités
+    type: collection
+    path: contenu/actualites
+    filename: "{year}-{month}-{day}-{primary}.md"
+    format: yaml-frontmatter
+    view:
+      primary: titre
+      fields: [titre, date, etiquette]
+      sort: date
+      order: desc
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+        options: { maxlength: 120 }
+      - name: date
+        label: Date de publication
+        type: date
+        required: true
+        description: Les actualités sont classées de la plus récente à la plus ancienne.
+        options: { format: yyyy-MM-dd }
+      - name: etiquette
+        label: Étiquette (facultatif)
+        type: string
+        description: "Petit texte au-dessus du titre, par exemple « Graines d'Espoir ». Laissez vide pour afficher la date."
+      - name: resume
+        label: Résumé
+        type: text
+        required: true
+        description: Deux ou trois phrases, affichées sur la carte de l'actualité.
+        options: { maxlength: 400 }
+      - name: photo
+        label: Photo (facultatif)
+        type: image
+        description: Une photo horizontale. Les photos trop lourdes sont réduites automatiquement.
+      - name: description_photo
+        label: Description de la photo
+        type: string
+        description: Ce que montre la photo, pour les personnes malvoyantes.
+      - name: citation
+        label: Citation (facultatif)
+        type: string
+        description: Sans guillemets, ils sont ajoutés automatiquement.
+      - name: lien_texte
+        label: Texte d'un lien (facultatif)
+        type: string
+        description: "Par exemple « Voir nos programmes »."
+      - name: lien_adresse
+        label: Adresse du lien
+        type: string
+        description: "Une page du site (programmes.html, contact.html…) ou une adresse complète commençant par https://."
+      - name: brouillon
+        label: Brouillon (ne pas publier)
+        type: boolean
+      - name: body
+        label: Texte complet de l'article (facultatif)
+        type: rich-text
+        description: Si ce texte est rempli, l'actualité a sa propre page avec un bouton « Lire l'article ».
+        options: { format: markdown }
+
+  - name: evenement
+    label: Événement à la une
+    type: file
+    path: contenu/donnees/evenement.yml
+    format: yaml
+    fields:
+      - name: nom
+        label: Nom de l'événement
+        type: string
+        required: true
+      - name: afficher_accueil
+        label: Afficher sur la page d'accueil
+        type: boolean
+      - name: debut
+        label: Début (heure de Lomé)
+        type: date
+        required: true
+        description: Sert au compte à rebours.
+        options: { time: true, format: "yyyy-MM-dd'T'HH:mm" }
+      - name: fin
+        label: Fin (heure de Lomé)
+        type: date
+        required: true
+        options: { time: true, format: "yyyy-MM-dd'T'HH:mm" }
+      - name: date_affichee
+        label: Date affichée
+        type: string
+        description: "Par exemple « Samedi 12 décembre 2026 »."
+      - name: lieu
+        label: Lieu
+        type: string
+      - name: message_en_cours
+        label: Message affiché pendant l'événement
+        type: string
+      - name: message_termine
+        label: Message affiché après l'événement
+        type: string
+      - name: theme
+        label: Thème (grand titre)
+        type: text
+      - name: resume_accueil
+        label: Texte sur la page d'accueil
+        type: text
+        description: Laissez une ligne vide entre deux paragraphes.
+      - name: presentation
+        label: Texte sur la page Actualités
+        type: text
+        description: Laissez une ligne vide entre deux paragraphes.
+      - name: mots_dieses
+        label: Mots-dièses
+        type: string
+        list: true
+      - name: programme_note
+        label: Note sous le titre du programme
+        type: string
+      - name: programme
+        label: Programme
+        type: object
+        list: true
+        fields:
+          - name: heure
+            label: Heure
+            type: string
+            description: "Par exemple « 09 h 30 »."
+          - name: titre
+            label: Intitulé
+            type: string
+          - name: detail
+            label: Précision (facultatif)
+            type: string
+          - name: temps_fort
+            label: Temps fort (mis en valeur)
+            type: boolean
+
+  - name: videos
+    label: Vidéos sur nos réseaux
+    type: file
+    path: contenu/donnees/videos.yml
+    format: yaml
+    fields:
+      - name: videos
+        label: Vidéos
+        type: object
+        list: true
+        fields:
+          - name: titre
+            label: Titre
+            type: string
+            required: true
+          - name: plateforme
+            label: Réseau
+            type: select
+            required: true
+            options:
+              values:
+                - { name: facebook, label: Facebook }
+                - { name: x, label: X }
+                - { name: instagram, label: Instagram }
+                - { name: tiktok, label: TikTok }
+                - { name: linkedin, label: LinkedIn }
+          - name: adresse
+            label: Adresse de la vidéo
+            type: string
+            required: true
+
+  - name: site
+    label: Coordonnées et réseaux sociaux
+    type: file
+    path: contenu/donnees/site.yml
+    format: yaml
+    fields:
+      - name: courriel
+        label: Courriel
+        type: string
+        required: true
+      - name: telephones
+        label: Téléphones
+        type: string
+        list: true
+        description: "Au format « +228 91 81 26 18 »."
+      - name: siege
+        label: Siège
+        type: string
+      - name: reseaux
+        label: Réseaux sociaux
+        type: object
+        description: Laissez une adresse vide pour afficher l'icône « bientôt disponible ».
+        fields:
+          - { name: facebook, label: Facebook, type: string }
+          - { name: linkedin, label: LinkedIn, type: string }
+          - { name: instagram, label: Instagram, type: string }
+          - { name: tiktok, label: TikTok, type: string }
+          - { name: x, label: X (Twitter), type: string }
