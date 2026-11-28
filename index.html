@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="DuSol, réseau pour la gestion durable des sols, et sa branche Togo : former, accompagner, sensibiliser pour des sols vivants.">
+<style>html,body{margin:0;padding:0}</style>
+<title>DuSol</title>
+<link rel="icon" type="image/png" href="logos/favicon.png">
+<link rel="apple-touch-icon" href="logos/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&display=swap">
+<style>
+/* Concept : « le profil de sol ». La page se lit comme une coupe de terrain, de la surface à la roche mère.
+   Interaction signature : le curseur sème des graines qui germent (héros, terrain, engagement). Charte DuSol officielle. */
+:root{
+  --vert:#436336; --vert-nuit:#1C2916; --brun:#4C371D; --humus:#2A1E10; --profond:#17110A;
+  --creme:#F5F1E8; --sable:#E6DCC7; --or:#DFA851; --ink:#2B2118;
+  --sur-sombre:#F5F1E8; --sur-sombre-doux:rgba(245,241,232,.76);
+  --filet-sombre:rgba(245,241,232,.16); --filet-clair:rgba(43,33,24,.16);
+  --font:"Montserrat","Segoe UI",system-ui,-apple-system,sans-serif;
+  --w:1240px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--profond)}
+body{background:var(--vert-nuit);color:var(--sur-sombre);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:80;background:var(--vert-nuit)}
+img{max-width:100%;display:block}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px}
+h1,h2,h3{margin:0;line-height:1.04;text-wrap:balance;font-weight:900;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:var(--w);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.rubrique{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
+.clair .rubrique,.contact .rubrique{color:var(--vert)}
+.h2{font-size:clamp(36px,4.8vw,68px);color:var(--creme);margin-top:16px}
+.intro-txt{font-size:clamp(17px,1.4vw,19px);line-height:1.65;color:var(--sur-sombre-doux);max-width:58ch}
+
+.grain{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.strate{position:relative;background:var(--bg);color:var(--fg,var(--sur-sombre))}
+.strate::before{content:"";position:absolute;left:0;right:0;top:-34px;height:35px;background:var(--bg);pointer-events:none;z-index:1;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 35' preserveAspectRatio='none'%3E%3Cpath d='M0 35V22c60-6 110 4 170-3s95-13 160-9 120 12 190 6 100-15 170-12 115 13 180 8 90-11 160-8 110 9 170 4V35z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 35' preserveAspectRatio='none'%3E%3Cpath d='M0 35V22c60-6 110 4 170-3s95-13 160-9 120 12 190 6 100-15 170-12 115 13 180 8 90-11 160-8 110 9 170 4V35z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.strate.alt::before{transform:scaleX(-1)}
+.bande{padding-block:clamp(76px,10vw,136px)}
+
+/* ===== Jeu de semis ===== */
+.semer{cursor:none}
+.semer a,.semer button,.semer input{cursor:pointer}
+#semis{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:65}
+.main-semeur{position:fixed;left:0;top:0;z-index:66;pointer-events:none;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:0;transition:opacity .2s}
+.main-semeur.on{opacity:1}
+.main-semeur .anneau{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(245,241,232,.9);background:rgba(23,17,10,.18);backdrop-filter:blur(2px);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.main-semeur .anneau::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(223,168,81,.75);animation:tourne 9s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.main-semeur .graine{position:absolute;left:50%;top:50%;width:11px;height:15px;margin:-7.5px 0 0 -5.5px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 35% 30%,#F3CF8A,#DFA851 45%,#9A6A2C);transform:rotate(22deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.main-semeur.seme .anneau{transform:scale(.8)}
+.main-semeur.seme .graine{transform:rotate(22deg) translateY(6px) scale(.7)}
+.potager{position:fixed;left:max(20px,env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:67;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:999px;background:rgba(23,17,10,.86);backdrop-filter:blur(6px);border:1px solid var(--filet-sombre);color:var(--creme);font-size:13px;font-weight:600;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s;pointer-events:none;max-width:calc(100vw - 40px)}
+.potager.on{opacity:1;transform:none}
+.potager .pastille{width:34px;height:34px;border-radius:50%;background:var(--vert);display:grid;place-items:center;flex:none}
+.potager .pastille svg{width:18px;height:18px}
+.potager b{color:var(--or);font-size:15px}
+.potager .jauge-pot{width:70px;height:4px;border-radius:2px;background:rgba(245,241,232,.18);overflow:hidden;flex:none}
+.potager .jauge-pot i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+.potager.palier{animation:palier .7s ease}
+@keyframes palier{30%{transform:scale(1.08);border-color:var(--or)}}
+
+/* ===== En-tête ===== */
+header.site{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:60;transition:background .3s,box-shadow .3s}
+header.site.plein{background:rgba(28,41,22,.96);box-shadow:0 1px 0 var(--filet-sombre);backdrop-filter:blur(6px)}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:18px;transition:padding .3s}
+header.site.plein .wrap{padding-block:12px}
+.brand{display:flex;align-items:center;text-decoration:none}
+.brand img{height:50px;width:auto;transition:height .3s}
+header.site.plein .brand img{height:40px}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;align-items:center}
+nav.main a{display:block;padding:10px 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--sur-sombre);opacity:.86}
+nav.main a:hover,nav.main a.actif{opacity:1;color:var(--or)}
+nav.main .cta a{opacity:1;background:var(--or);color:var(--profond);border-radius:999px;padding:10px 20px;margin-left:10px;font-weight:700}
+nav.main .cta a:hover{background:var(--creme);color:var(--profond)}
+.menu-btn{display:none;background:transparent;color:var(--sur-sombre);border:1px solid var(--filet-sombre);border-radius:999px;padding:9px 18px;font:700 14px var(--font);cursor:pointer}
+@media (max-width:1180px){
+  .menu-btn{display:block}
+  nav.main{display:none;position:absolute;top:100%;left:0;right:0;background:var(--vert-nuit);border-top:1px solid var(--filet-sombre)}
+  nav.main.open{display:block}
+  nav.main ul{flex-direction:column;align-items:stretch;padding:8px max(20px,env(safe-area-inset-right,0px)) 22px max(20px,env(safe-area-inset-left,0px))}
+  nav.main a{padding:15px 0;border-bottom:1px solid var(--filet-sombre);font-size:17px}
+  nav.main .cta a{margin:16px 0 0;text-align:center;padding:14px}
+}
+
+/* ===== Jauge de profondeur (grand écran) ===== */
+.jauge{position:fixed;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:55;display:none;background:rgba(23,17,10,.72);backdrop-filter:blur(6px);border:1px solid var(--filet-sombre);border-radius:14px;padding:14px 14px 14px 12px}
+.jauge ol{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--filet-sombre);display:grid;gap:12px;position:relative}
+.jauge li{position:relative;font-size:11px;line-height:1.25;color:var(--sur-sombre-doux);transition:color .25s}
+.jauge li::before{content:"";position:absolute;left:-20px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--profond);border:2px solid var(--filet-sombre);transition:all .25s}
+.jauge li b{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--sur-sombre)}
+.jauge li.ici,.jauge li.ici b{color:var(--or)}
+.jauge li.ici::before,.jauge li.passe::before{background:var(--or);border-color:var(--or)}
+.jauge .titre{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sur-sombre-doux);margin:0 0 12px}
+.jauge .prof{margin-top:12px;font-size:11px;font-weight:700;color:var(--or)}
+@media (min-width:1580px){.jauge{display:block}}
+
+/* ===== Héros : diaporama de terrain ===== */
+.hero{position:relative;min-height:min(920px,96vh);display:flex;align-items:flex-end;overflow:hidden;background:var(--profond)}
+.diapo{position:absolute;inset:0}
+.diapo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.08)}
+.diapo img.vue{opacity:1;animation:lent 9s ease-out both}
+@keyframes lent{from{transform:scale(1.14)}to{transform:scale(1.03)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  linear-gradient(180deg,rgba(23,17,10,.66) 0%,rgba(23,17,10,.12) 30%,rgba(23,17,10,.32) 56%,rgba(28,41,22,.97) 100%),
+  linear-gradient(90deg,rgba(23,17,10,.74) 0%,rgba(23,17,10,0) 64%)}
+.hero .wrap{position:relative;z-index:3;width:100%;padding-block:170px 110px}
+.hero .lieu{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sur-sombre-doux)}
+.hero .lieu b{color:var(--or);font-weight:700}
+.hero h1{font-size:clamp(46px,8.4vw,124px);margin-top:20px;color:var(--creme);line-height:.93;letter-spacing:-.035em}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l>span{display:inline-block;animation:monte 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+.hero h1 em{font-style:normal;color:var(--or)}
+.hero .bas{display:grid;grid-template-columns:minmax(0,600px) auto;justify-content:space-between;align-items:end;gap:36px;margin-top:38px;animation:apparait 1s .5s both}
+.hero .bas p{font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--sur-sombre)}
+.legende-diapo{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:30px;z-index:3;display:flex;gap:14px;align-items:center;font-size:13px;color:var(--sur-sombre-doux)}
+.legende-diapo .points{display:flex;gap:6px}
+.legende-diapo .points button{width:26px;height:3px;border:0;padding:0;background:rgba(245,241,232,.35);cursor:pointer;border-radius:2px}
+.legende-diapo .points button.vue{background:var(--or)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:700 15px var(--font);text-decoration:none;border:2px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.btn.or{background:var(--or);color:var(--profond)}
+.btn.or:hover{background:var(--creme)}
+.btn.ligne{border-color:rgba(245,241,232,.6);color:var(--creme)}
+.btn.ligne:hover{background:var(--creme);color:var(--profond);border-color:var(--creme)}
+.btn.vert{background:var(--vert);color:#fff}
+.btn.vert:hover{background:var(--brun)}
+@keyframes monte{from{transform:translateY(105%)}to{transform:none}}
+@keyframes apparait{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (max-width:760px){.hero .bas{grid-template-columns:1fr}.hero .wrap{padding-block:140px 96px}.legende-diapo{left:max(20px,env(safe-area-inset-left,0px));right:auto;bottom:26px}.legende-diapo span{display:none}}
+
+/* ===== Bandeau ===== */
+.ruban{background:var(--or);color:var(--profond);overflow:hidden;position:relative;z-index:4}
+.ruban .piste{display:flex;width:max-content;animation:ruban 40s linear infinite}
+.ruban:hover .piste{animation-play-state:paused}
+.ruban span{font-size:clamp(18px,2vw,26px);font-weight:900;padding:18px 0;white-space:nowrap;display:flex;align-items:center}
+.ruban span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--brun);margin:0 28px}
+@keyframes ruban{to{transform:translateX(-50%)}}
+
+/* ===== Qui nous sommes ===== */
+.qui{--bg:var(--vert-nuit);overflow:hidden}
+.qui canvas.racines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:.26}
+.qui .wrap{position:relative;z-index:2}
+.qui .grille{display:grid;grid-template-columns:7fr 5fr;gap:clamp(40px,6vw,96px);align-items:start}
+.qui .grille>*{min-width:0}
+.qui .texte{display:grid;gap:18px;padding-top:44px}
+.qui .texte p{color:var(--sur-sombre-doux)}
+.qui .texte p.fort{color:var(--creme);font-size:20px;font-weight:600;line-height:1.5}
+.chiffres{margin-top:clamp(56px,8vw,96px);display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--filet-sombre)}
+.chiffres>div{padding:30px 24px 0;border-left:1px solid var(--filet-sombre);display:grid;gap:12px;align-content:start}
+.chiffres>div:first-child{border-left:0;padding-left:0}
+.chiffres .v{font-size:clamp(46px,5.4vw,80px);font-weight:900;line-height:.9;color:var(--or);letter-spacing:-.04em}
+.chiffres .v small{font-size:.5em;letter-spacing:0}
+.chiffres p{font-size:15px;color:var(--creme);line-height:1.45;max-width:24ch}
+@media (max-width:900px){.qui .grille{grid-template-columns:1fr}.qui .texte{padding-top:0}.chiffres{grid-template-columns:1fr 1fr;row-gap:36px}.chiffres>div:nth-child(3){border-left:0;padding-left:0}}
+
+/* ===== Domaines d'action : cartes photo ===== */
+.domaines{--bg:var(--brun)}
+.domaines .tete{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:48px}
+.domaines .tete>*{min-width:0}
+@media (max-width:860px){.domaines .tete{grid-template-columns:1fr;gap:18px}}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dom{position:relative;border-radius:18px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;background:var(--humus);isolation:isolate}
+.dom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.dom::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(23,17,10,0) 25%,rgba(23,17,10,.9) 78%);transition:background .4s}
+.dom:hover img{transform:scale(1.06)}
+.dom .corps{padding:26px 26px 28px;display:grid;gap:10px}
+.dom h3{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.1;color:var(--creme)}
+.dom p{font-size:15px;line-height:1.5;color:var(--sur-sombre-doux);max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s}
+.dom:hover p,.dom:focus-within p{max-height:160px;opacity:1}
+@media (hover:none){.dom p{max-height:none;opacity:1}}
+@media (max-width:960px){.cartes{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.cartes{grid-template-columns:1fr}.dom{min-height:340px}.dom p{max-height:none;opacity:1}}
+
+/* ===== Comment nous agissons ===== */
+.approche{--bg:var(--humus)}
+.approche .ligne{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--filet-sombre);margin-top:48px}
+.approche .ligne>div{padding:28px 20px 0;border-left:1px solid var(--filet-sombre);display:grid;gap:12px;align-content:start}
+.approche .ligne>div:first-child{border-left:0;padding-left:0}
+.approche h3{font-size:clamp(24px,2.4vw,32px);color:var(--creme);letter-spacing:-.02em}
+.approche p{font-size:15px;color:var(--sur-sombre-doux);line-height:1.5}
+@media (max-width:960px){.approche .ligne{grid-template-columns:1fr 1fr;row-gap:30px}.approche .ligne>div{border-left:0;padding-left:0}}
+@media (max-width:520px){.approche .ligne{grid-template-columns:1fr}}
+
+/* ===== Programmes ===== */
+.programmes{--bg:var(--profond)}
+.programmes .tete{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;margin-bottom:52px}
+.programmes .tete>*{min-width:0}
+@media (max-width:900px){.programmes .tete{grid-template-columns:1fr}}
+.index{list-style:none;margin:0;padding:0;border-top:1px solid var(--filet-sombre)}
+.index li{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--filet-sombre);transition:padding .35s cubic-bezier(.2,.7,.2,1);position:relative;overflow:hidden}
+.index li::before{content:"";position:absolute;inset:0;background:var(--vert);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.2,.7,.2,1);z-index:0}
+.index li:hover{padding-left:24px}
+.index li:hover::before{transform:scaleY(1)}
+.index li>*{min-width:0;position:relative;z-index:1}
+.index .nom{font-size:clamp(32px,4.6vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--creme)}
+.index .info{font-size:14px;color:var(--sur-sombre-doux);text-align:right;max-width:30ch;padding-right:16px}
+.index li:hover .info{color:var(--creme)}
+@media (max-width:700px){.index li{grid-template-columns:1fr;gap:8px}.index .info{text-align:left}}
+.projets{margin-top:72px;display:grid;grid-template-columns:1.15fr 1fr;border-radius:22px;overflow:hidden;background:var(--creme);color:var(--ink)}
+.projets>*{min-width:0}
+.projets figure{margin:0;position:relative;min-height:380px;overflow:hidden}
+.projets figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.projets:hover figure img{transform:scale(1.05)}
+.projets .corps{padding:clamp(28px,4vw,52px);display:grid;gap:20px;align-content:center}
+.projets .rubrique{color:var(--vert)}
+.projets h3{font-size:clamp(28px,3vw,40px);color:var(--ink)}
+.projets .logos{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.projets .logos img{height:84px;width:auto}
+@media (max-width:860px){.projets{grid-template-columns:1fr}.projets figure{min-height:260px}}
+
+/* ===== Où nous agissons ===== */
+.ou{--bg:var(--vert-nuit)}
+.ou .grille{display:grid;grid-template-columns:5fr 6fr;gap:clamp(40px,6vw,96px);align-items:center}
+.ou .grille>*{min-width:0}
+.regions{display:grid;gap:6px;max-width:520px}
+.region{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:16px 20px;border-radius:12px;background:rgba(245,241,232,.04);border:1px solid var(--filet-sombre);transition:background .3s,border-color .3s}
+.region b{font-size:18px;font-weight:800;color:var(--creme)}
+.region span{font-size:14px;color:var(--sur-sombre-doux)}
+.region.act{background:rgba(223,168,81,.1);border-color:rgba(223,168,81,.55)}
+.region.act span{color:var(--or);font-weight:600}
+.region:hover{border-color:var(--creme)}
+.boussole{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sur-sombre-doux);max-width:520px;margin-bottom:10px}
+@media (max-width:860px){.ou .grille{grid-template-columns:1fr}}
+@media (max-width:460px){.region{grid-template-columns:1fr;gap:4px}}
+
+/* ===== Terrain ===== */
+.terrain{--bg:var(--profond)}
+.terrain .tete{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:44px}
+.terrain .tete>*{min-width:0}
+@media (max-width:860px){.terrain .tete{grid-template-columns:1fr}}
+.mosaique{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(150px,17vw,240px);gap:10px;padding-inline:10px}
+.mosaique figure{margin:0;position:relative;overflow:hidden;border-radius:10px;min-width:0}
+.mosaique img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.mosaique figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;font-size:14px;font-weight:600;color:var(--creme);background:linear-gradient(0deg,rgba(23,17,10,.85),transparent)}
+.m1{grid-column:span 7;grid-row:span 2}.m2{grid-column:span 5}.m3{grid-column:span 5}.m4{grid-column:span 4}.m5{grid-column:span 4}.m6{grid-column:span 4}
+@media (max-width:760px){.mosaique{grid-template-columns:1fr 1fr;grid-auto-rows:170px}.m1{grid-column:span 2;grid-row:span 2}.m2,.m3,.m4,.m5{grid-column:span 1}.m6{grid-column:span 2}}
+
+/* ===== Femmes et jeunes ===== */
+.genre{--bg:var(--brun)}
+.genre .grille{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:22px;overflow:hidden;background:var(--humus)}
+.genre .grille>*{min-width:0}
+.genre figure{margin:0;position:relative;min-height:460px}
+.genre figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.genre .corps{padding:clamp(30px,4.5vw,60px);display:grid;gap:22px;align-content:center}
+.genre .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+.genre .duo .v{font-size:clamp(44px,4.6vw,68px);font-weight:900;color:var(--or);line-height:.9;letter-spacing:-.04em}
+.genre .duo p{font-size:14px;color:var(--creme);margin-top:10px;line-height:1.45}
+@media (max-width:860px){.genre .grille{grid-template-columns:1fr}.genre figure{min-height:280px}}
+
+/* ===== JMS 2026 ===== */
+.jms{--bg:var(--humus);overflow:hidden}
+.jms canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jms .wrap{position:relative;z-index:2}
+.jms .grille{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(40px,6vw,88px);align-items:center}
+.jms .grille>*{min-width:0}
+.jms .date{font-size:clamp(96px,12.5vw,190px);font-weight:900;line-height:.8;letter-spacing:-.06em;color:var(--or);margin-top:18px}
+.jms .date span{color:transparent;-webkit-text-stroke:2px var(--or)}
+.jms .jour{margin-top:26px;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme)}
+.compte{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.compte div{min-width:84px;padding:14px 12px;border-radius:14px;background:rgba(23,17,10,.55);border:1px solid var(--filet-sombre);text-align:center}
+.compte b{display:block;font-size:34px;font-weight:900;line-height:1;color:var(--creme)}
+.compte span{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sur-sombre-doux)}
+.jms h2{font-size:clamp(32px,4vw,54px);color:var(--creme)}
+.jms .txt{display:grid;gap:16px;margin-top:22px;color:var(--sur-sombre-doux);max-width:58ch}
+.jms .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.jms .tags span{font-size:13px;font-weight:700;color:var(--creme);border:1px solid var(--filet-sombre);border-radius:999px;padding:6px 13px}
+.actus{margin-top:80px;display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.actus>*{min-width:0}
+.actu{border-radius:20px;padding:clamp(26px,3.5vw,42px);display:grid;gap:14px;align-content:start;background:var(--profond)}
+.actu .quand{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--or)}
+.actu h3{font-size:clamp(22px,2.2vw,28px);color:var(--creme);letter-spacing:-.015em;line-height:1.15}
+.actu p{color:var(--sur-sombre-doux);font-size:15px}
+.actu blockquote{margin:6px 0 0;font-size:clamp(20px,2.2vw,28px);font-weight:700;line-height:1.3;color:var(--creme);letter-spacing:-.01em}
+.actu.photo{position:relative;overflow:hidden;min-height:340px;align-content:end;isolation:isolate}
+.actu.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.actu.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(23,17,10,.1) 20%,rgba(23,17,10,.9) 85%)}
+@media (max-width:860px){.jms .grille,.actus{grid-template-columns:1fr}}
+
+/* ===== S'engager ===== */
+.clair{--bg:var(--creme);--fg:var(--ink)}
+.engager .h2{color:var(--ink);max-width:16ch}
+.engager .intro-txt{color:var(--ink);margin-top:18px}
+.engager .grille{margin-top:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.engager .grille>*{min-width:0}
+.carte{border-radius:22px;padding:clamp(26px,3vw,38px);display:grid;gap:16px;align-content:start;min-height:330px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.carte:hover{transform:translateY(-6px)}
+.carte.c1{background:var(--vert);color:#fff}
+.carte.c2{background:var(--brun);color:var(--creme)}
+.carte.c3{background:var(--sable);color:var(--ink)}
+.carte h3{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;line-height:1.05;color:inherit}
+.carte p{font-size:16px;line-height:1.55}
+.carte a.go{margin-top:auto;align-self:end;font-weight:700;text-decoration:none;display:inline-flex;gap:8px;border-bottom:2px solid currentColor;padding-bottom:2px;justify-self:start}
+@media (max-width:960px){.engager .grille{grid-template-columns:1fr}.carte{min-height:0}}
+
+/* ===== Contact ===== */
+.contact{--bg:var(--sable);--fg:var(--ink)}
+.contact .grille{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,5vw,80px);align-items:start}
+.contact .grille>*{min-width:0}
+.contact .h2{color:var(--ink)}
+.coord{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
+.coord>div{padding:22px 0;border-bottom:1px solid var(--filet-clair);display:grid;gap:6px;align-content:start}
+.coord>div:nth-child(2n){padding-left:24px;border-left:1px solid var(--filet-clair)}
+.coord .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--vert)}
+.coord .v{font-size:19px;font-weight:700;color:var(--ink);word-break:break-word}
+.coord a.v{text-decoration:none}
+.coord a.v:hover{color:var(--vert);text-decoration:underline}
+.copier{justify-self:start;margin-top:4px;background:transparent;border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 13px var(--font);color:var(--ink);cursor:pointer}
+.copier:hover{background:var(--ink);color:var(--creme)}
+@media (max-width:860px){.contact .grille{grid-template-columns:1fr}}
+@media (max-width:520px){.coord{grid-template-columns:1fr}.coord>div:nth-child(2n){padding-left:0;border-left:0}}
+
+
+/* ===== Réseaux sociaux ===== */
+.reseaux{list-style:none;margin:0;padding:0;display:flex;gap:10px;flex-wrap:wrap}
+.reseaux a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .2s,color .2s,transform .2s}
+.reseaux svg{width:18px;height:18px;fill:currentColor}
+.reseaux a:hover{transform:translateY(-2px)}
+.reseaux.sombre a{background:rgba(245,241,232,.08);color:var(--creme);border:1px solid var(--filet-sombre)}
+.reseaux.sombre a:hover{background:var(--or);color:var(--profond);border-color:var(--or)}
+.reseaux.clair-r a{background:var(--vert);color:#fff}
+.reseaux.clair-r a:hover{background:var(--ink)}
+
+/* ===== Réseau DuSol ===== */
+.reseau-bloc{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,4vw,64px);align-items:center;padding:clamp(26px,3.5vw,44px);border-radius:22px;background:rgba(245,241,232,.05);border:1px solid var(--filet-sombre)}
+.reseau-bloc>*{min-width:0}
+.reseau-bloc h3{font-size:clamp(24px,2.6vw,34px);color:var(--creme);letter-spacing:-.02em}
+.reseau-bloc p{color:var(--sur-sombre-doux);margin-top:12px}
+.branche{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:22px 24px;border-radius:16px;background:var(--vert)}
+.branche>*{min-width:0}
+.branche .drapeau{width:46px;height:46px;border-radius:50%;background:var(--creme);color:var(--vert);display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:.02em}
+.branche b{display:block;font-size:20px;font-weight:800;color:#fff}
+.branche span{font-size:14px;color:var(--creme);opacity:.85}
+.branche .depuis{font-size:13px;font-weight:700;color:var(--or);white-space:nowrap}
+@media (max-width:860px){.reseau-bloc{grid-template-columns:1fr}.branche{grid-template-columns:auto 1fr}.branche .depuis{grid-column:2}}
+
+/* ===== En vidéo ===== */
+.videos{--bg:var(--humus)}
+.videos .tete{max-width:880px}
+.videos .grille{margin-top:clamp(36px,5vw,60px);display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,5vw,72px);align-items:center}
+.videos .grille>*{min-width:0}
+.ecran{position:relative;width:100%;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 50px 90px -40px rgba(0,0,0,.75),0 0 0 1px var(--filet-sombre)}
+.ecran video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;max-width:100%}
+.ecran .lire{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:16px;background:linear-gradient(180deg,rgba(23,17,10,.05),rgba(23,17,10,.45));border:0;cursor:pointer;transition:background .3s}
+.ecran .lire span{width:86px;height:86px;border-radius:50%;background:var(--or);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(223,168,81,.22),0 14px 34px rgba(0,0,0,.4);transition:transform .25s,box-shadow .25s}
+.ecran .lire:hover span{transform:scale(1.07);box-shadow:0 0 0 16px rgba(223,168,81,.18),0 14px 34px rgba(0,0,0,.4)}
+.ecran .lire svg{width:30px;height:30px;margin-left:5px;fill:var(--profond)}
+.ecran .lire em{font-style:normal;font-size:14px;font-weight:700;color:#fff;background:rgba(23,17,10,.62);padding:7px 16px;border-radius:999px}
+.videos .intro-txt{color:var(--sur-sombre-doux)}
+.videos ol.gestes{list-style:none;margin:28px 0 0;padding:0;display:grid;border-top:1px solid var(--filet-sombre)}
+.videos ol.gestes li{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--filet-sombre)}
+.videos ol.gestes .n{font-size:32px;font-weight:900;color:var(--or);line-height:1}
+.videos ol.gestes b{display:block;font-size:19px;color:var(--creme);letter-spacing:-.01em}
+.videos ol.gestes span.d{font-size:15px;color:var(--sur-sombre-doux)}
+.sur-pages{margin-top:clamp(64px,8vw,104px)}
+.sur-pages .entete{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.sur-pages h3{font-size:clamp(26px,3vw,40px);color:var(--creme);margin-top:10px}
+.sur-pages .suivre{display:grid;gap:10px}
+.sur-pages .suivre p{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sur-sombre-doux)}
+.cartes-v{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cartes-v a{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:4/5;padding:20px;border-radius:20px;text-decoration:none;color:var(--creme);overflow:hidden;background:var(--c);transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.cartes-v a::before{content:"";position:absolute;inset:auto 0 0;height:58%;z-index:-1;transition:transform .6s cubic-bezier(.2,.7,.2,1);
+  background:linear-gradient(180deg,transparent 0 10%,rgba(23,17,10,.22) 10% 36%,rgba(23,17,10,.38) 36% 62%,rgba(23,17,10,.55) 62%);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 8c12-5 22 3 34-1s20-6 32-2 22 4 34-1V100H0z'/%3E%3C/svg%3E") top/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 8c12-5 22 3 34-1s20-6 32-2 22 4 34-1V100H0z'/%3E%3C/svg%3E") top/100% 100% no-repeat}
+.cartes-v a:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.cartes-v a:hover::before{transform:translateY(6%)}
+.cartes-v .plateforme{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(23,17,10,.28);padding:7px 12px 7px 10px;border-radius:999px}
+.cartes-v .plateforme svg{width:14px;height:14px;fill:currentColor}
+.cartes-v .jouer{align-self:center;width:62px;height:62px;border-radius:50%;background:var(--creme);display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .3s,background .3s}
+.cartes-v .jouer svg{width:22px;height:22px;margin-left:3px;fill:var(--ink)}
+.cartes-v a:hover .jouer{transform:scale(1.1);background:var(--or)}
+.cartes-v .pied{display:grid;gap:2px}
+.cartes-v .no{font-size:13px;font-weight:700;color:var(--or)}
+.cartes-v .tt{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.cartes-v .voir{font-size:13.5px;color:var(--sur-sombre-doux)}
+@media (max-width:960px){.videos .grille{grid-template-columns:1fr}.cartes-v{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cartes-v{gap:10px}.cartes-v a{aspect-ratio:auto;min-height:230px;padding:14px;border-radius:16px;gap:14px}.cartes-v .tt{font-size:16px}.cartes-v .jouer{width:50px;height:50px}.cartes-v .voir{display:none}}
+
+/* ===== ODD ===== */
+.odd{--bg:var(--brun)}
+.odd .tete,.don .tete{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,64px);align-items:end}
+.odd .tete>*,.don .tete>*{min-width:0}
+.odd-app{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,5.4fr) minmax(0,6.6fr);gap:clamp(16px,2.5vw,32px);align-items:stretch}
+.odd-tuiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start}
+.odd-tuile,.odd-2030{aspect-ratio:1;overflow:hidden;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-width:0}
+.odd-tuile{border:0;background:var(--c);color:#fff;cursor:pointer;font:inherit;filter:saturate(.7) brightness(.82);transition:transform .3s,box-shadow .3s,filter .3s}
+.odd-tuile .n{font-size:clamp(28px,3vw,44px);font-weight:900;line-height:.9;letter-spacing:-.03em}
+.odd-tuile .t{font-size:clamp(8.5px,.74vw,10.5px);font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.18}
+.odd-tuile:hover{filter:none;transform:translateY(-3px)}
+.odd-tuile[aria-selected="true"]{filter:none;transform:translateY(-4px);box-shadow:0 0 0 3px var(--creme),0 18px 36px -14px rgba(0,0,0,.6)}
+.odd-2030{border:1.5px dashed rgba(245,241,232,.3);color:var(--sur-sombre-doux)}
+.odd-2030 .num{font-size:clamp(20px,2vw,30px);font-weight:900;color:var(--or);letter-spacing:-.02em}
+.odd-2030 span:last-child{font-size:clamp(8.5px,.78vw,11px);font-weight:700;text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+.odd-detail{position:relative;overflow:hidden;border-radius:22px;padding:clamp(26px,3.5vw,48px);display:grid;align-content:space-between;gap:36px;min-height:340px;color:var(--creme);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,#17110A),color-mix(in srgb,var(--c) 22%,#17110A));transition:background .6s}
+.odd-detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c);transition:background .6s}
+.odd-detail .gros{position:absolute;right:-.04em;bottom:-.2em;font-size:clamp(180px,22vw,320px);font-weight:900;line-height:1;letter-spacing:-.06em;color:var(--c);opacity:.28;pointer-events:none;transition:color .6s}
+.odd-detail .haut,.odd-detail .bas{position:relative;max-width:46ch}
+.odd-detail .etiquette{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fff;display:inline-block;background:var(--c);padding:6px 12px;border-radius:6px;transition:background .6s}
+.odd-detail h3{margin-top:16px;font-size:clamp(26px,3vw,42px);color:#fff;letter-spacing:-.02em}
+.odd-detail .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or);margin-bottom:8px}
+.odd-detail #odd-txt{font-size:clamp(16px,1.3vw,18px);line-height:1.6}
+.odd-detail .entre{animation:oddEntre .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes oddEntre{from{opacity:0;transform:translateY(14px)}}
+.progression{position:absolute;left:8px;right:0;bottom:0;height:3px;background:rgba(245,241,232,.12)}
+.progression i{display:block;height:100%;width:0;background:var(--creme);opacity:.6}
+.dix-sept{margin-top:28px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.dix-sept .cases{display:flex;gap:4px;flex-wrap:wrap}
+.dix-sept .cases span{width:26px;height:26px;border-radius:5px;background:var(--c);font-size:11px;font-weight:800;color:#fff;display:grid;place-items:center;opacity:.2}
+.dix-sept .cases span.on{opacity:1}
+.dix-sept p{font-size:13.5px;color:var(--sur-sombre-doux)}
+@media (max-width:960px){.odd .tete,.don .tete{grid-template-columns:1fr}.odd-app{grid-template-columns:1fr}.odd-tuile .t,.odd-2030 span:last-child{font-size:10px}}
+@media (max-width:520px){.odd-tuiles{gap:7px}.odd-tuile,.odd-2030{padding:8px;border-radius:9px}.odd-tuile .t{display:none}.odd-2030 span:last-child{display:none}.odd-detail{min-height:0}}
+
+/* ===== Faire un don ===== */
+.don{--bg:var(--vert)}
+.don .h2{color:#fff}
+.don .intro-txt{color:var(--creme)}
+.don .q{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
+.don .etape{width:24px;height:24px;border-radius:50%;background:var(--or);color:var(--profond);display:grid;place-items:center;font-size:12px;letter-spacing:0}
+.don-app{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.causes{display:grid;gap:12px;position:sticky;top:96px}
+.causes .q{margin-bottom:4px}
+.cause{display:grid;grid-template-columns:72px 1fr 22px;gap:16px;align-items:center;text-align:left;padding:10px 16px 10px 10px;border-radius:18px;border:1.5px solid rgba(245,241,232,.2);background:rgba(23,17,10,.16);color:var(--creme);font:inherit;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.cause img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.cause>span{min-width:0}
+.cause b{display:block;font-size:16.5px;font-weight:800;color:#fff;line-height:1.2}
+.cause .s{display:block;font-size:13.5px;color:var(--sur-sombre-doux);margin-top:4px;line-height:1.35}
+.cause i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(245,241,232,.4);display:grid;place-items:center}
+.cause i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--or);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.cause:hover{background:rgba(23,17,10,.3);transform:translateX(4px)}
+.cause[aria-checked="true"]{background:var(--vert-nuit);border-color:var(--or)}
+.cause[aria-checked="true"] i{border-color:var(--or)}
+.cause[aria-checked="true"] i::after{transform:scale(1)}
+.impact{background:var(--vert-nuit);border-radius:26px;overflow:hidden;box-shadow:0 50px 90px -40px rgba(0,0,0,.55)}
+.scene{position:relative}
+.scene canvas{display:block;width:100%;aspect-ratio:16/8}
+.compteur{position:absolute;left:clamp(18px,2.6vw,32px);top:clamp(14px,2.2vw,28px);display:grid;gap:4px;pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.compteur b{font-size:clamp(44px,6vw,86px);font-weight:900;line-height:.85;color:#fff;letter-spacing:-.035em}
+.compteur span{font-size:clamp(14px,1.3vw,17px);font-weight:700;color:var(--creme);max-width:22ch}
+.debord{position:absolute;right:16px;bottom:14px;font-size:13px;font-weight:800;color:var(--profond);background:var(--or);padding:6px 12px;border-radius:999px}
+.reglages{padding:clamp(20px,2.8vw,34px);display:grid;gap:20px}
+.niveau{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.niveau p{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sur-sombre-doux)}
+.niveau p b{color:var(--or);font-size:14px;letter-spacing:.06em}
+.niveau ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.niveau li{width:30px;height:6px;border-radius:3px;background:rgba(245,241,232,.18);transition:background .4s}
+.niveau li.on{background:var(--or)}
+.niveau.monte{animation:palier .7s}
+.phrase{font-size:clamp(17px,1.45vw,20px);line-height:1.5;color:var(--creme);min-height:3em}
+.phrase strong{color:var(--or);font-weight:800}
+.reglage{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--filet-sombre)}
+.bascule{display:grid;grid-template-columns:1fr 1fr;background:rgba(245,241,232,.08);border-radius:999px;padding:4px;min-width:240px}
+.bascule button{border:0;background:transparent;border-radius:999px;padding:10px 14px;font:700 14px var(--font);color:var(--creme);cursor:pointer}
+.bascule button[aria-pressed="true"]{background:var(--creme);color:var(--vert-nuit)}
+.curseur{display:grid;grid-template-columns:auto 1fr;gap:12px 22px;align-items:center}
+.saisie{display:flex;align-items:baseline;gap:8px;cursor:text}
+.saisie input{width:6.6ch;background:transparent;border:0;border-bottom:2px solid rgba(245,241,232,.25);color:#fff;font:900 36px var(--font);letter-spacing:-.02em;padding:0 0 2px;border-radius:0}
+.saisie input:focus{outline:none;border-color:var(--or)}
+.saisie span{font-weight:700;color:var(--sur-sombre-doux)}
+#don-range{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;margin:0}
+#don-range::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--or) var(--p,50%),rgba(245,241,232,.16) var(--p,50%))}
+#don-range::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--or) var(--p,50%),rgba(245,241,232,.16) var(--p,50%))}
+#don-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--creme);border:7px solid var(--or);box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .2s}
+#don-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--creme);border:7px solid var(--or);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#don-range:active::-webkit-slider-thumb{transform:scale(1.12)}
+.montants{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.montants button{border:1.5px solid rgba(245,241,232,.2);background:transparent;border-radius:999px;padding:8px 14px;font:700 14px var(--font);color:var(--creme);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.montants button:hover{border-color:var(--or)}
+.montants button[aria-pressed="true"]{background:var(--or);border-color:var(--or);color:var(--profond)}
+.btn-don{border:0;border-radius:999px;padding:19px;font:800 17px var(--font);background:var(--or);color:var(--profond);cursor:pointer;transition:background .2s,transform .2s}
+.btn-don:hover{background:#EBBA68;transform:translateY(-2px)}
+.merci{border-radius:16px;background:rgba(223,168,81,.12);border:1px solid rgba(223,168,81,.4);padding:18px 20px;display:grid;gap:8px;font-size:15px;color:var(--creme)}
+.merci b{font-size:19px;color:var(--or)}
+.don .note{font-size:13px;color:var(--sur-sombre-doux)}
+@media (max-width:960px){.don-app{grid-template-columns:1fr}.causes{position:static;grid-template-columns:1fr 1fr}.causes .q{grid-column:1/-1}.cause{grid-template-columns:52px 1fr;gap:12px;padding:8px 12px 8px 8px}.cause img{width:52px;height:52px;border-radius:10px}.cause i{display:none}.cause:hover{transform:none}}
+@media (max-width:560px){.causes{grid-template-columns:1fr}.cause .s{display:none}.scene canvas{aspect-ratio:4/3}.curseur{grid-template-columns:1fr}.saisie input{font-size:32px}.bascule{min-width:0;width:100%}}
+
+/* ===== Pied de page ===== */
+footer.site{--bg:var(--profond)}
+footer.site .wrap{padding-block:80px 30px}
+footer.site .devise{font-size:clamp(34px,5.4vw,78px);font-weight:900;letter-spacing:-.035em;line-height:.95;color:var(--creme)}
+footer.site .devise em{font-style:normal;color:var(--or)}
+footer.site .haut{margin-top:64px;padding-top:40px;border-top:1px solid var(--filet-sombre);display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+footer.site .haut>*{min-width:0}
+footer.site .logo{height:58px;width:auto}
+footer.site h4{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
+footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+footer.site a{color:var(--sur-sombre-doux);text-decoration:none}
+footer.site a:hover{color:var(--creme);text-decoration:underline}
+footer.site li{color:var(--sur-sombre-doux)}
+footer.site .bas{margin-top:56px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sur-sombre-doux)}
+@media (max-width:860px){footer.site .haut{grid-template-columns:1fr 1fr}footer.site .haut>div:first-child{grid-column:span 2}}
+
+.js .monte-in{transform:translateY(28px);opacity:.001;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s}
+.js .monte-in.vu{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .monte-in{transform:none;opacity:1}.semer{cursor:auto}}
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<!-- Icônes : Font Awesome Free 6.5.2, CC BY 4.0, fontawesome.com -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-fb" viewBox="0 0 320 512"><path d="M80 299.3V512H196V299.3h86.5l18-97.8H196V166.9c0-51.7 20.3-71.5 72.7-71.5c16.3 0 29.4 .4 37 1.2V7.9C291.4 4 256.4 0 236.2 0C129.3 0 80 50.5 80 159.4v42.1H14v97.8H80z"/></symbol><symbol id="i-li" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></symbol><symbol id="i-ig" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></symbol><symbol id="i-tt" viewBox="0 0 448 512"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></symbol><symbol id="i-x" viewBox="0 0 512 512"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></symbol></svg>
+
+<canvas id="semis" aria-hidden="true"></canvas>
+<div class="main-semeur" id="semeur" aria-hidden="true"><span class="anneau"></span><span class="graine"></span></div>
+<div class="potager" id="potager" aria-live="polite"><span class="pastille"><svg viewBox="0 0 20 20"><path d="M10 17V9" stroke="#F5F1E8" stroke-width="1.8" stroke-linecap="round"/><path d="M10 10C10 6 7 4 3.5 4 3.5 7.5 6 10 10 10z" fill="#9BC27E"/><path d="M10 9c0-3.5 2.6-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z" fill="#DFA851"/></svg></span><span id="pot-txt">Déplacez la souris pour semer</span><span class="jauge-pot"><i id="pot-j"></i></span></div>
+
+<header class="site" id="entete">
+  <div class="wrap">
+    <a class="brand" href="#accueil" aria-label="DuSol, retour en haut"><img src="logos/dusol-blanc.svg" alt="DuSol"></a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-main">Menu</button>
+    <nav class="main" id="nav-main" aria-label="Navigation principale">
+      <ul>
+        <li><a href="#qui-sommes-nous">Qui sommes-nous</a></li>
+        <li><a href="#domaines">Domaines d'action</a></li>
+        <li><a href="#programmes">Programmes</a></li>
+        <li><a href="#ou-nous-agissons">Où nous agissons</a></li>
+        <li><a href="#actualites">Actualités</a></li>
+        <li><a href="#s-engager">S'engager</a></li>
+        <li class="cta"><a href="#don">Faire un don</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<aside class="jauge" aria-label="Profondeur de lecture">
+  <p class="titre">Profil de sol</p>
+  <ol>
+    <li data-cible="accueil"><b>Surface</b>0 cm</li>
+    <li data-cible="qui-sommes-nous"><b>Horizon O</b>Litière</li>
+    <li data-cible="domaines"><b>Horizon A</b>Humus</li>
+    <li data-cible="ou-nous-agissons"><b>Horizon B</b>Accumulation</li>
+    <li data-cible="actualites"><b>Horizon C</b>Altérite</li>
+    <li data-cible="s-engager"><b>Horizon R</b>Roche mère</li>
+  </ol>
+  <p class="prof num" id="prof">0 cm</p>
+</aside>
+
+<main>
+
+<!-- SURFACE -->
+<section class="hero semer" id="accueil">
+  <div class="diapo" id="diapo">
+    <img class="vue" src="img/preparation-planche.jpg" alt="Un formateur DuSol prépare une planche de culture devant des jeunes." data-legende="Préparation d'une planche de culture">
+    <img src="img/pepiniere-groupe.jpg" alt="Des jeunes autour d'une parcelle cultivée." data-legende="Pépinière avec les jeunes du réseau" loading="lazy">
+    <img src="img/arrosage-carottes.jpg" alt="Arrosage d'une planche de carottes." data-legende="Entretien d'une planche de carottes" loading="lazy">
+    <img src="img/binage-reseau.jpg" alt="Une ambassadrice DuSol bine la terre." data-legende="Travail du sol avec les ambassadeurs" loading="lazy">
+  </div>
+  <div class="wrap">
+    <p class="lieu"><b>DuSol</b> · Réseau pour la gestion durable des sols</p>
+    <h1><span class="l"><span style="--d:.1s">Gardiens des <em>Terres,</em></span></span><span class="l"><span style="--d:.24s">Bâtisseurs d'Avenir.</span></span></h1>
+    <div class="bas">
+      <p>DuSol rassemble des jeunes engagés pour restaurer et protéger les sols. Au Togo, avec DuSol Togo, nous aidons les femmes, les jeunes et les communautés rurales à cultiver durablement et à mieux résister au changement climatique.</p>
+      <div class="btns">
+        <a class="btn or" href="#domaines">Découvrir notre action</a>
+        <a class="btn ligne" href="#don">Faire un don</a>
+      </div>
+    </div>
+  </div>
+  <div class="legende-diapo"><span id="leg">Préparation d'une planche de culture</span><div class="points" id="points"></div></div>
+</section>
+
+<div class="ruban" aria-hidden="true">
+  <div class="piste">
+    <span>Restauration des sols</span><span>Agroécologie</span><span>Biodiversité</span><span>Souveraineté alimentaire</span><span>Résilience climatique</span><span>Jeunesse</span><span>Autonomisation des femmes</span>
+    <span>Restauration des sols</span><span>Agroécologie</span><span>Biodiversité</span><span>Souveraineté alimentaire</span><span>Résilience climatique</span><span>Jeunesse</span><span>Autonomisation des femmes</span>
+  </div>
+</div>
+
+<!-- HORIZON O -->
+<section class="strate qui bande" id="qui-sommes-nous">
+  <canvas class="racines" id="racines" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="grille">
+      <div class="monte-in">
+        <p class="rubrique">Qui sommes-nous</p>
+        <h2 class="h2">Des sols vivants pour nourrir le Togo de demain.</h2>
+      </div>
+      <div class="texte monte-in">
+        <p class="fort">Le sol nourrit, retient l'eau, stocke le carbone et abrite une grande part de la vie sur terre. Quand il s'appauvrit, ce sont les récoltes, les revenus et l'avenir des familles qui reculent.</p>
+        <p>DuSol Sustainable Network est né en 2021, porté par des fondateurs convaincus que la préservation de l'environnement est l'affaire de tous. Le réseau promeut la gestion durable des sols pour répondre au changement climatique et à la perte de biodiversité, renforcer la souveraineté alimentaire et ouvrir de nouvelles perspectives aux jeunes et aux femmes.</p>
+        <p>Le réseau agit à travers ses branches nationales, qui partagent sa mission, ses valeurs et sa devise.</p>
+      </div>
+    </div>
+    <div class="chiffres">
+      <div class="monte-in"><div class="v num" data-compte="2021" data-depart="2000">2021</div><p>Création du réseau DuSol Sustainable Network</p></div>
+      <div class="monte-in"><div class="v num" data-compte="2023" data-depart="2000">2023</div><p>Lancement de DuSol Togo</p></div>
+      <div class="monte-in"><div class="v num" data-compte="5">5</div><p>régions du Togo couvertes par DuSol Togo</p></div>
+      <div class="monte-in"><div class="v num"><span data-compte="50">50</span><small>%</small></div><p>de femmes visées parmi les participants à nos formations</p></div>
+    </div>
+    <div class="reseau-bloc monte-in">
+      <div>
+        <p class="rubrique">Le réseau DuSol</p>
+        <h3>Un réseau, des branches nationales.</h3>
+        <p>Chaque branche adapte l'action du réseau aux réalités de son pays, avec ses équipes et ses ambassadeurs.</p>
+      </div>
+      <div class="branche">
+        <span class="drapeau">TG</span>
+        <div><b>DuSol Togo</b><span>Branche Togo du réseau · siège à Lomé · action dans tout le pays</span></div>
+        <span class="depuis">Depuis 2023</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HORIZON A -->
+<section class="strate alt domaines bande" id="domaines">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Domaines d'action</p>
+        <h2 class="h2">Six domaines pour des terres plus fertiles.</h2>
+      </div>
+      <p class="intro-txt">De la parcelle à la politique publique, nos interventions combinent formation, accompagnement de terrain et sensibilisation.</p>
+    </div>
+    <div class="cartes">
+      <article class="dom monte-in" tabindex="0"><img src="img/formation-salle.jpg" alt="Participantes pendant un atelier de formation." loading="lazy"><div class="corps"><h3>Sensibilisation</h3><p>Faire connaître le rôle des sols sains dans la lutte contre le changement climatique, auprès des agriculteurs, des collectivités, des jeunes et du grand public.</p></div></article>
+      <article class="dom monte-in" tabindex="0"><img src="img/pepiniere-arrosoir.jpg" alt="Arrosage d'une pépinière de betteraves." loading="lazy"><div class="corps"><h3>Agroécologie et biodiversité</h3><p>Diffuser les pratiques agroécologiques et la conservation des sols pour préserver la biodiversité des terres agricoles.</p></div></article>
+      <article class="dom monte-in" tabindex="0"><img src="img/arrosage-carottes.jpg" alt="Arrosage d'une planche de carottes." loading="lazy"><div class="corps"><h3>Souveraineté alimentaire</h3><p>Aider les producteurs à cultiver durablement pour des récoltes plus sûres et une alimentation produite localement.</p></div></article>
+      <article class="dom monte-in" tabindex="0"><img src="img/restitution.jpg" alt="Restitution d'une formation." loading="lazy"><div class="corps"><h3>Formation et accompagnement</h3><p>Former et suivre les acteurs locaux dans l'adoption de techniques innovantes de gestion des sols.</p></div></article>
+      <article class="dom monte-in" tabindex="0"><img src="img/semis-lignes.jpg" alt="Semis de betteraves en lignes." loading="lazy"><div class="corps"><h3>Recherche et innovation</h3><p>Soutenir la recherche appliquée en gestion des sols et en développement rural.</p></div></article>
+      <article class="dom monte-in" tabindex="0"><img src="img/equipe.jpg" alt="L'équipe DuSol avec des jeunes du réseau." loading="lazy"><div class="corps"><h3>Coopération et partenariats</h3><p>Rapprocher les acteurs locaux, nationaux et internationaux autour de la santé des sols.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="strate approche bande" aria-labelledby="approche-titre">
+  <div class="wrap">
+    <div class="monte-in">
+      <p class="rubrique">Notre approche</p>
+      <h2 class="h2" id="approche-titre">Agir avec les communautés, pas à leur place.</h2>
+    </div>
+    <div class="ligne">
+      <div class="monte-in"><h3>Former</h3><p>Des formations pratiques sur la parcelle et en salle.</p></div>
+      <div class="monte-in"><h3>Accompagner</h3><p>Un suivi de la préparation du sol jusqu'à la récolte.</p></div>
+      <div class="monte-in"><h3>Sensibiliser</h3><p>Dans les écoles, les églises, les quartiers et sur les réseaux.</p></div>
+      <div class="monte-in"><h3>Plaider</h3><p>Porter la santé des sols dans le débat public.</p></div>
+      <div class="monte-in"><h3>Innover</h3><p>Tester et diffuser des techniques adaptées au terrain.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section class="strate alt programmes bande" id="programmes">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Programmes</p>
+        <h2 class="h2">Nos programmes.</h2>
+      </div>
+      <p class="intro-txt" style="max-width:40ch">Chaque programme est piloté avec ses bénéficiaires et ses partenaires.</p>
+    </div>
+    <ol class="index">
+      <li class="monte-in"><span class="nom">TerraSol Avenir</span><span class="info"></span></li>
+      <li class="monte-in"><span class="nom">EDUSOLEJ</span><span class="info"></span></li>
+      <li class="monte-in"><span class="nom">PPSS</span><span class="info">Régions de la Kara et des Savanes</span></li>
+      <li class="monte-in"><span class="nom">RACINES</span><span class="info"></span></li>
+      <li class="monte-in"><span class="nom">Plaidoyer</span><span class="info"></span></li>
+      <li class="monte-in"><span class="nom">SolVie</span><span class="info"></span></li>
+    </ol>
+    <div class="projets monte-in">
+      <figure><img src="img/formatrices.jpg" alt="Deux formatrices DuSol sourient sur une parcelle de betteraves." loading="lazy"></figure>
+      <div class="corps">
+        <p class="rubrique">Projets associés</p>
+        <h3>Graines d'Espoir et Racines</h3>
+        <p>Deux projets qui portent la mission de DuSol auprès des enfants, des jeunes et des communautés.</p>
+        <div class="logos">
+          <img src="logos/graines-espoir.svg" alt="Graines d'Espoir">
+          <img src="logos/racines-brun.svg" alt="Racines">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HORIZON B -->
+<section class="strate ou bande" id="ou-nous-agissons">
+  <div class="wrap grille">
+    <div class="monte-in">
+      <p class="rubrique">Où nous agissons</p>
+      <h2 class="h2">Au Togo, du nord au sud.</h2>
+      <p class="intro-txt" style="margin-top:22px">Au Togo, le réseau agit à travers DuSol Togo, présente dans les cinq régions du pays. Dans chacune, des ambassadeurs locaux ancrent notre action dans les réalités du terrain.</p>
+    </div>
+    <div class="monte-in">
+      <div class="boussole"><span>Nord</span><span>Togo</span></div>
+      <div class="regions">
+        <div class="region act"><b>Savanes</b><span>Programme PPSS</span></div>
+        <div class="region act"><b>Kara</b><span>Programme PPSS</span></div>
+        <div class="region"><b>Centrale</b><span>Ambassadeurs locaux</span></div>
+        <div class="region"><b>Plateaux</b><span>Ambassadeurs locaux</span></div>
+        <div class="region act"><b>Maritime</b><span>Siège à Lomé</span></div>
+      </div>
+      <div class="boussole" style="margin:10px 0 0"><span>Sud</span><span>Golfe de Guinée</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TERRAIN -->
+<section class="strate alt terrain bande semer" id="terrain" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Sur le terrain</p>
+        <h2 class="h2">Les mains dans la terre.</h2>
+      </div>
+      <p class="intro-txt">Pépinières, planches de carottes et de betteraves, ateliers de formation : notre travail se fait avec les communautés, sur leurs parcelles.</p>
+    </div>
+  </div>
+  <div class="mosaique">
+    <figure class="m1"><img data-para src="img/pepiniere-groupe.jpg" alt="Des jeunes autour d'une parcelle en cours de préparation." loading="lazy"><figcaption>Préparation d'une parcelle avec les jeunes du réseau</figcaption></figure>
+    <figure class="m2"><img data-para src="img/arrosage-planche.jpg" alt="Arrosage de jeunes plants." loading="lazy"><figcaption>Arrosage des jeunes plants</figcaption></figure>
+    <figure class="m3"><img data-para src="img/binage-reseau.jpg" alt="Une membre du réseau bine la terre." loading="lazy"><figcaption>Binage avec les ambassadeurs</figcaption></figure>
+    <figure class="m4"><img data-para src="img/semis-lignes.jpg" alt="Semis de betteraves en lignes." loading="lazy"><figcaption>Semis en lignes</figcaption></figure>
+    <figure class="m5"><img data-para src="img/pepiniere-arrosoir.jpg" alt="Pépinière de betteraves." loading="lazy"><figcaption>Pépinière de betteraves</figcaption></figure>
+    <figure class="m6"><img data-para src="img/formation-salle.jpg" alt="Atelier de formation en salle." loading="lazy"><figcaption>Atelier de formation</figcaption></figure>
+  </div>
+  <div style="height:clamp(110px,12vw,170px)"></div>
+</section>
+
+
+<!-- EN VIDÉO -->
+<section class="strate videos bande" id="videos">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <p class="rubrique">En vidéo</p>
+      <h2 class="h2">Sous nos pieds, des travailleurs infatigables.</h2>
+    </div>
+    <div class="grille">
+      <div class="ecran monte-in">
+        <video id="video-sols" playsinline preload="metadata" poster="img/video-vers-de-terre.jpg" aria-label="Vidéo DuSol : les vers de terre, travailleurs du sol">
+          <source src="video/vers-de-terre.mp4" type="video/mp4">
+        </video>
+        <button class="lire" id="lire" type="button" aria-label="Lire la vidéo"><span><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><em>Regarder · 1 min</em></button>
+      </div>
+      <div class="monte-in">
+        <p class="intro-txt">Jour et nuit, les vers de terre travaillent le sol. Une vidéo DuSol, réalisée avec Graines d'Espoir, pour comprendre pourquoi un sol vivant est un sol fertile.</p>
+        <ol class="gestes">
+          <li><span class="n">1</span><div><b>Ils creusent des galeries</b><span class="d">L'air et l'eau de pluie pénètrent le sol, les racines descendent plus loin.</span></div></li>
+          <li><span class="n">2</span><div><b>Ils fabriquent un engrais naturel</b><span class="d">Leurs déjections sont plus riches en azote, en phosphore et en potassium que la terre qui les entoure.</span></div></li>
+          <li><span class="n">3</span><div><b>Ils retournent la terre</b><span class="d">Des dizaines de tonnes de terre par hectare, chaque année.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="sur-pages monte-in">
+      <div class="entete">
+        <div><p class="rubrique">Sur nos pages</p><h3>Nos autres vidéos</h3></div>
+        <div class="suivre"><p>Suivez DuSol</p><ul class="reseaux sombre"><li><a href="https://www.facebook.com/DuSolTogo/" target="_blank" rel="noopener" aria-label="DuSol sur Facebook" title="Facebook"><svg><use href="#i-fb"/></svg></a></li><li><a href="https://www.linkedin.com/company/99276364/" target="_blank" rel="noopener" aria-label="DuSol sur LinkedIn" title="LinkedIn"><svg><use href="#i-li"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur Instagram" title="Instagram"><svg><use href="#i-ig"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur TikTok" title="TikTok"><svg><use href="#i-tt"/></svg></a></li><li><a href="https://x.com/DuSol_tg" target="_blank" rel="noopener" aria-label="DuSol sur X (Twitter)" title="X (Twitter)"><svg><use href="#i-x"/></svg></a></li></ul></div>
+      </div>
+      <ul class="cartes-v"><li><a href="https://www.facebook.com/share/v/14uuVJCZ844/" target="_blank" rel="noopener" style="--c:#436336" aria-label="Vidéo DuSol, sur Facebook (nouvel onglet)"><span class="plateforme"><svg><use href="#i-fb"/></svg>Facebook</span><span class="jouer"><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><span class="pied"><span class="no num">01</span><span class="tt">Vidéo DuSol</span><span class="voir">Regarder sur Facebook</span></span></a></li><li><a href="https://www.facebook.com/share/v/1Dw2BFrmsW/" target="_blank" rel="noopener" style="--c:#4C371D" aria-label="Vidéo DuSol, sur Facebook (nouvel onglet)"><span class="plateforme"><svg><use href="#i-fb"/></svg>Facebook</span><span class="jouer"><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><span class="pied"><span class="no num">02</span><span class="tt">Vidéo DuSol</span><span class="voir">Regarder sur Facebook</span></span></a></li><li><a href="https://www.facebook.com/share/v/1CcqBeXRW1/" target="_blank" rel="noopener" style="--c:#2F4A26" aria-label="Vidéo DuSol, sur Facebook (nouvel onglet)"><span class="plateforme"><svg><use href="#i-fb"/></svg>Facebook</span><span class="jouer"><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><span class="pied"><span class="no num">03</span><span class="tt">Vidéo DuSol</span><span class="voir">Regarder sur Facebook</span></span></a></li><li><a href="https://x.com/DuSol_tg/status/2123836455617278203" target="_blank" rel="noopener" style="--c:#5C4424" aria-label="Publication vidéo, sur X (nouvel onglet)"><span class="plateforme"><svg><use href="#i-x"/></svg>X</span><span class="jouer"><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></span><span class="pied"><span class="no num">04</span><span class="tt">Publication vidéo</span><span class="voir">Regarder sur X</span></span></a></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- FEMMES ET JEUNES -->
+<section class="strate genre bande" aria-labelledby="genre-titre">
+  <div class="wrap">
+    <div class="grille monte-in">
+      <figure><img src="img/formatrices.jpg" alt="Formatrices DuSol sur une parcelle." loading="lazy"></figure>
+      <div class="corps">
+        <p class="rubrique">Femmes et jeunes</p>
+        <h2 class="h2" id="genre-titre" style="font-size:clamp(32px,3.8vw,52px)">Les femmes et les jeunes au cœur de l'action.</h2>
+        <p style="color:var(--sur-sombre-doux)">Notre réseau est animé par des jeunes leaders. Nous prenons en compte les besoins des femmes à chaque étape, et nous soutenons l'autonomie économique des femmes rurales et périurbaines.</p>
+        <div class="duo">
+          <div><div class="v num">50 %</div><p>de participation féminine visée dans nos formations et activités</p></div>
+          <div><div class="v num">30 %</div><p>des postes de coordination confiés à des femmes</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HORIZON C : ACTUALITÉS -->
+<section class="strate alt jms bande" id="actualites">
+  <canvas id="pluie" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="grille" id="jms-2026">
+      <div class="monte-in">
+        <p class="rubrique">À la une · Journée mondiale des sols</p>
+        <div class="date num" aria-label="5 décembre">05<span>.12</span></div>
+        <p class="jour">Samedi 5 décembre 2026</p>
+        <div class="compte num">
+          <div><b id="cj">0</b><span>jours</span></div>
+          <div><b id="ch">00</b><span>heures</span></div>
+          <div><b id="cm">00</b><span>minutes</span></div>
+          <div><b id="cs">00</b><span>secondes</span></div>
+        </div>
+      </div>
+      <div class="monte-in">
+        <h2>Journée mondiale des sols 2026 : DuSol se mobilise.</h2>
+        <div class="txt">
+          <p>Célébrée chaque 5 décembre sous l'égide des Nations Unies et de la FAO, la Journée mondiale des sols rappelle que des sols sains sont la base de notre alimentation, de notre climat et de notre biodiversité.</p>
+          <p>Avec ses ambassadeurs, DuSol prépare au Togo des activités de sensibilisation. Le programme sera annoncé prochainement.</p>
+        </div>
+        <div class="tags"><span>#JMS2026</span><span>#JournéeMondialeDesSols</span><span>#WorldSoilDay</span><span>#DuSol</span></div>
+        <p style="margin-top:28px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sur-sombre-doux)">Suivez la journée sur nos réseaux</p><div style="margin-top:12px"><ul class="reseaux sombre"><li><a href="https://www.facebook.com/DuSolTogo/" target="_blank" rel="noopener" aria-label="DuSol sur Facebook" title="Facebook"><svg><use href="#i-fb"/></svg></a></li><li><a href="https://www.linkedin.com/company/99276364/" target="_blank" rel="noopener" aria-label="DuSol sur LinkedIn" title="LinkedIn"><svg><use href="#i-li"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur Instagram" title="Instagram"><svg><use href="#i-ig"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur TikTok" title="TikTok"><svg><use href="#i-tt"/></svg></a></li><li><a href="https://x.com/DuSol_tg" target="_blank" rel="noopener" aria-label="DuSol sur X (Twitter)" title="X (Twitter)"><svg><use href="#i-x"/></svg></a></li></ul></div>
+      </div>
+    </div>
+
+    <div class="actus">
+      <article class="actu photo monte-in">
+        <img src="img/equipe.jpg" alt="Les ambassadeurs DuSol avec des jeunes." loading="lazy">
+        <p class="quand">Décembre 2025 · Journée mondiale des sols</p>
+        <blockquote>« Protéger le sol, c'est protéger nos communautés, nos villes et notre avenir commun. »</blockquote>
+        <p>Sous le thème « Des sols sains pour des villes saines », DuSol et ses ambassadeurs ont rappelé le rôle du sol vivant, même en ville.</p>
+      </article>
+      <article class="actu monte-in">
+        <p class="quand">Réseau DuSol</p>
+        <h3>Graines d'Espoir et Racines, deux projets pour la relève</h3>
+        <p>Enfants, jeunes et communautés : nos projets associés transmettent les bons gestes pour des sols vivants.</p>
+        <p><a href="#programmes" style="color:var(--or);font-weight:700">Voir nos programmes</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ROCHE MÈRE -->
+<section class="strate clair engager bande semer" id="s-engager">
+  <div class="wrap">
+    <div class="monte-in">
+      <p class="rubrique">S'engager</p>
+      <h2 class="h2">La terre a besoin de gardiens.</h2>
+      <p class="intro-txt">Jeune, enseignant, agriculteur, institution ou entreprise : il y a une place pour vous dans le réseau DuSol.</p>
+    </div>
+    <div class="grille">
+      <div class="carte c1 monte-in">
+        <h3>Devenir ambassadeur</h3>
+        <p>Représentez DuSol dans votre région, votre école, votre église ou votre quartier, et portez nos actions de sensibilisation.</p>
+        <a class="go" href="#contact">Rejoindre le réseau</a>
+      </div>
+      <div class="carte c2 monte-in">
+        <h3>Devenir partenaire</h3>
+        <p>Institutions, fondations et entreprises : soutenez la formation des jeunes et la restauration des sols au Togo.</p>
+        <a class="go" href="#contact">Construire un partenariat</a>
+      </div>
+      <div class="carte c3 monte-in">
+        <h3>Nous inviter</h3>
+        <p>École, commune ou association : faites intervenir DuSol pour une formation ou une activité de sensibilisation.</p>
+        <a class="go" href="#contact">Faire une demande</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ODD -->
+<section class="strate alt odd bande" id="odd">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Objectifs de développement durable</p>
+        <h2 class="h2">Des sols vivants au service de l'Agenda 2030.</h2>
+      </div>
+      <p class="intro-txt">Un sol sain est à la base de l'alimentation, du climat et de la biodiversité. Par son action, DuSol contribue à sept des dix-sept objectifs de développement durable adoptés par les États membres des Nations Unies.</p>
+    </div>
+    <div class="odd-app monte-in">
+      <div class="odd-tuiles" role="tablist" aria-label="Objectifs de développement durable auxquels DuSol contribue"><button class="odd-tuile" type="button" role="tab" id="odd-t2" aria-controls="odd-detail" aria-selected="true" style="--c:#DDA63A" data-i="0"><span class="n num">2</span><span class="t">Faim zéro</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t4" aria-controls="odd-detail" aria-selected="false" style="--c:#C5192D" data-i="1"><span class="n num">4</span><span class="t">Éducation de qualité</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t5" aria-controls="odd-detail" aria-selected="false" style="--c:#FF3A21" data-i="2"><span class="n num">5</span><span class="t">Égalité entre les sexes</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t12" aria-controls="odd-detail" aria-selected="false" style="--c:#BF8B2E" data-i="3"><span class="n num">12</span><span class="t">Consommation responsable</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t13" aria-controls="odd-detail" aria-selected="false" style="--c:#3F7E44" data-i="4"><span class="n num">13</span><span class="t">Action climatique</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t15" aria-controls="odd-detail" aria-selected="false" style="--c:#56C02B" data-i="5"><span class="n num">15</span><span class="t">Vie terrestre</span></button><button class="odd-tuile" type="button" role="tab" id="odd-t17" aria-controls="odd-detail" aria-selected="false" style="--c:#19486A" data-i="6"><span class="n num">17</span><span class="t">Partenariats</span></button><div class="odd-2030" aria-hidden="true"><span class="num">2030</span><span>Agenda des Nations Unies</span></div></div>
+      <div class="odd-detail" id="odd-detail" role="tabpanel" aria-live="polite" style="--c:#DDA63A">
+        <span class="gros num" id="odd-gros">2</span>
+        <div class="haut"><p class="etiquette">ODD <span id="odd-n">2</span></p><h3 id="odd-titre">Faim « zéro »</h3></div>
+        <div class="bas"><p class="k">Notre contribution</p><p id="odd-txt">Des sols fertiles produisent davantage. Nous formons les producteurs à des pratiques qui améliorent durablement les rendements et renforcent la sécurité alimentaire des familles.</p></div>
+        <div class="progression" aria-hidden="true"><i id="odd-p"></i></div>
+      </div>
+    </div>
+    <div class="dix-sept monte-in"><div class="cases"><span class="num" style="--c:#E5243B">1</span><span class="num on" style="--c:#DDA63A">2</span><span class="num" style="--c:#4C9F38">3</span><span class="num on" style="--c:#C5192D">4</span><span class="num on" style="--c:#FF3A21">5</span><span class="num" style="--c:#26BDE2">6</span><span class="num" style="--c:#FCC30B">7</span><span class="num" style="--c:#A21942">8</span><span class="num" style="--c:#FD6925">9</span><span class="num" style="--c:#DD1367">10</span><span class="num" style="--c:#FD9D24">11</span><span class="num on" style="--c:#BF8B2E">12</span><span class="num on" style="--c:#3F7E44">13</span><span class="num" style="--c:#0A97D9">14</span><span class="num on" style="--c:#56C02B">15</span><span class="num" style="--c:#00689D">16</span><span class="num on" style="--c:#19486A">17</span></div><p>Les 17 objectifs de développement durable. En couleur, ceux auxquels DuSol contribue.</p></div>
+  </div>
+</section>
+
+<section class="strate don bande" id="don">
+  <div class="wrap">
+    <div class="tete monte-in">
+      <div>
+        <p class="rubrique">Faire un don</p>
+        <h2 class="h2">Choisissez la terre que vous faites revivre.</h2>
+      </div>
+      <p class="intro-txt">Décidez à quoi sert votre don, puis faites varier le montant : la parcelle vous montre aussitôt ce qu'il rend possible sur le terrain.</p>
+    </div>
+    <form class="don-app monte-in" id="form-don" novalidate>
+      <div class="causes" role="radiogroup" aria-label="À quoi doit servir votre don ?">
+        <p class="q"><span class="etape num">1</span>Votre don sert à</p>
+        <button class="cause" type="button" role="radio" aria-checked="true" data-c="pepiniere"><img src="img/pepiniere-arrosoir.jpg" alt="" loading="lazy"><span><b>Faire pousser une pépinière</b><span class="s">Des plants pour reboiser et nourrir</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="restaurer"><img src="img/binage-reseau.jpg" alt="" loading="lazy"><span><b>Restaurer une terre dégradée</b><span class="s">Compost, paillage, couverture végétale</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="former"><img src="img/formation-salle.jpg" alt="" loading="lazy"><span><b>Former un jeune ambassadeur</b><span class="s">Des savoirs transmis sur le terrain</span></span><i aria-hidden="true"></i></button><button class="cause" type="button" role="radio" aria-checked="false" data-c="equiper"><img src="img/arrosage-carottes.jpg" alt="" loading="lazy"><span><b>Équiper une productrice</b><span class="s">Semences et petits outils</span></span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="impact">
+        <div class="scene">
+          <canvas id="parcelle" aria-hidden="true"></canvas>
+          <div class="compteur" aria-live="polite"><b class="num" id="imp-n">20</b><span id="imp-u">plants de pépinière</span></div>
+          <span class="debord num" id="imp-plus" hidden></span>
+        </div>
+        <div class="reglages">
+          <div class="niveau"><p>Votre niveau : <b id="niv-nom">Pousse</b></p><ol id="niv"><li title="Graine"></li><li title="Pousse"></li><li title="Arbre"></li><li title="Forêt"></li></ol></div>
+          <p class="phrase" id="imp-phrase"></p>
+          <div class="reglage">
+            <p class="q"><span class="etape num">2</span>Votre montant</p>
+            <div class="bascule" role="group" aria-label="Fréquence du don">
+              <button type="button" id="don-une" aria-pressed="true">Une fois</button>
+              <button type="button" id="don-mois" aria-pressed="false">Chaque mois</button>
+            </div>
+          </div>
+          <div class="curseur">
+            <label class="saisie" for="don-saisie"><input id="don-saisie" class="num" type="text" inputmode="numeric" value="10 000" aria-label="Montant du don en FCFA"><span>FCFA</span></label>
+            <input id="don-range" type="range" min="0" max="1000" step="1" value="500" aria-label="Faire varier le montant">
+            <div class="montants" id="montants"><button type="button" data-m="1000">1 000</button><button type="button" data-m="5000">5 000</button><button type="button" data-m="10000">10 000</button><button type="button" data-m="25000">25 000</button><button type="button" data-m="50000">50 000</button></div>
+          </div>
+          <button class="btn-don" type="submit" id="btn-don">Faire un don de 10 000 FCFA</button>
+          <div class="merci" id="merci" hidden>
+            <b id="merci-titre">Merci !</b>
+            <span id="merci-txt"></span>
+            <span>Courriel : dusoltogo@gmail.com · Téléphone : +228 91 81 26 18</span>
+          </div>
+          <p class="note">Équivalences indicatives. Le paiement en ligne sera bientôt disponible : en attendant, notre équipe vous accompagne pour finaliser votre don.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="strate alt contact bande" id="contact">
+  <div class="wrap grille">
+    <div class="monte-in">
+      <p class="rubrique">Contact · DuSol Togo</p>
+      <h2 class="h2">Parlons de vos sols.</h2>
+    </div>
+    <div class="coord monte-in">
+      <div><span class="k">Courriel</span><span class="v" id="c-mail">dusoltogo@gmail.com</span><button class="copier" type="button" data-copie="c-mail">Copier</button></div>
+      <div><span class="k">Téléphone</span><span class="v num">+228 91 81 26 18</span><span class="v num">+228 97 71 32 72</span></div>
+      <div><span class="k">Siège</span><span class="v">Lomé, Togo</span></div>
+      <div><span class="k">Suivez-nous</span><ul class="reseaux clair-r"><li><a href="https://www.facebook.com/DuSolTogo/" target="_blank" rel="noopener" aria-label="DuSol sur Facebook" title="Facebook"><svg><use href="#i-fb"/></svg></a></li><li><a href="https://www.linkedin.com/company/99276364/" target="_blank" rel="noopener" aria-label="DuSol sur LinkedIn" title="LinkedIn"><svg><use href="#i-li"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur Instagram" title="Instagram"><svg><use href="#i-ig"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur TikTok" title="TikTok"><svg><use href="#i-tt"/></svg></a></li><li><a href="https://x.com/DuSol_tg" target="_blank" rel="noopener" aria-label="DuSol sur X (Twitter)" title="X (Twitter)"><svg><use href="#i-x"/></svg></a></li></ul></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="strate site">
+  <div class="wrap">
+    <p class="devise">Gardiens des <em>Terres,</em><br>Bâtisseurs d'Avenir.</p>
+    <div class="haut">
+      <div>
+        <img class="logo" src="logos/dusol-blanc.svg" alt="DuSol">
+        <p style="margin-top:16px;color:var(--sur-sombre-doux);font-size:15px;max-width:34ch">Gestion durable des sols pour un avenir résilient.</p><div style="margin-top:22px"><ul class="reseaux sombre"><li><a href="https://www.facebook.com/DuSolTogo/" target="_blank" rel="noopener" aria-label="DuSol sur Facebook" title="Facebook"><svg><use href="#i-fb"/></svg></a></li><li><a href="https://www.linkedin.com/company/99276364/" target="_blank" rel="noopener" aria-label="DuSol sur LinkedIn" title="LinkedIn"><svg><use href="#i-li"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur Instagram" title="Instagram"><svg><use href="#i-ig"/></svg></a></li><li><a href="#contact" data-a-completer aria-label="DuSol sur TikTok" title="TikTok"><svg><use href="#i-tt"/></svg></a></li><li><a href="https://x.com/DuSol_tg" target="_blank" rel="noopener" aria-label="DuSol sur X (Twitter)" title="X (Twitter)"><svg><use href="#i-x"/></svg></a></li></ul></div>
+      </div>
+      <div><h4>DuSol</h4><ul><li><a href="#qui-sommes-nous">Qui sommes-nous</a></li><li><a href="#domaines">Domaines d'action</a></li><li><a href="#programmes">Programmes</a></li><li><a href="#ou-nous-agissons">Où nous agissons</a></li><li><a href="#odd">Objectifs de développement durable</a></li></ul></div>
+      <div><h4>Agir</h4><ul><li><a href="#don">Faire un don</a></li><li><a href="#s-engager">Devenir ambassadeur</a></li><li><a href="#s-engager">Devenir partenaire</a></li><li><a href="#actualites">Actualités</a></li></ul></div>
+      <div><h4>DuSol Togo</h4><ul><li>dusoltogo@gmail.com</li><li class="num">+228 91 81 26 18</li><li>Lomé, Togo</li></ul></div>
+    </div>
+    <div class="bas"><span>© <span class="num">2026</span> DuSol Sustainable Network</span><span>Branche Togo : DuSol Togo, Lomé</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var calme=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.add("js");
+  var dpr=Math.min(devicePixelRatio||1,2);
+
+  /* ---------- En-tête et menu ---------- */
+  var entete=document.getElementById("entete"), nav=document.getElementById("nav-main"), btn=document.getElementById("menu-btn");
+  function etat(){ entete.classList.toggle("plein", scrollY>40 || nav.classList.contains("open")); }
+  btn.addEventListener("click", function(){ var o=nav.classList.toggle("open"); btn.setAttribute("aria-expanded",o?"true":"false"); etat(); });
+  nav.addEventListener("click", function(e){ if(e.target.tagName==="A"){ nav.classList.remove("open"); btn.setAttribute("aria-expanded","false"); etat(); } });
+
+  /* ---------- Diaporama du héros ---------- */
+  var imgs=[].slice.call(document.querySelectorAll("#diapo img")), points=document.getElementById("points"), leg=document.getElementById("leg"), cur=0, minuterie;
+  imgs.forEach(function(im,i){ var b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Photo "+(i+1)); if(i===0)b.className="vue"; b.addEventListener("click",function(){ montrer(i); relancer(); }); points.appendChild(b); });
+  function montrer(i){
+    imgs[cur].classList.remove("vue"); points.children[cur].classList.remove("vue");
+    cur=i; imgs[cur].classList.add("vue"); points.children[cur].classList.add("vue"); leg.textContent=imgs[cur].dataset.legende;
+  }
+  function relancer(){ clearInterval(minuterie); if(!calme) minuterie=setInterval(function(){ montrer((cur+1)%imgs.length); },6500); }
+  relancer();
+
+  /* ---------- Jauge ---------- */
+  var ordre=["accueil","qui-sommes-nous","domaines","programmes","ou-nous-agissons","terrain","videos","actualites","s-engager","odd","don","contact"];
+  var horizon={accueil:"accueil","qui-sommes-nous":"qui-sommes-nous",domaines:"domaines",programmes:"domaines","ou-nous-agissons":"ou-nous-agissons",terrain:"ou-nous-agissons",videos:"ou-nous-agissons",actualites:"actualites","s-engager":"s-engager",odd:"s-engager",don:"s-engager",contact:"s-engager"};
+  var lis=[].slice.call(document.querySelectorAll(".jauge li")), prof=document.getElementById("prof");
+  function jauge(){
+    var y=scrollY+innerHeight*.4, c="accueil";
+    ordre.forEach(function(id){ var el=document.getElementById(id); if(el&&el.offsetTop<=y) c=id; });
+    var idx=-1; lis.forEach(function(li,i){ var ici=li.dataset.cible===horizon[c]; li.classList.toggle("ici",ici); if(ici) idx=i; });
+    lis.forEach(function(li,i){ li.classList.toggle("passe",i<idx); });
+    var max=document.documentElement.scrollHeight-innerHeight; prof.textContent=Math.round((max>0?scrollY/max:0)*150)+" cm";
+    document.querySelectorAll("nav.main a").forEach(function(a){ a.classList.toggle("actif", a.getAttribute("href")==="#"+c); });
+  }
+
+  /* ---------- Jeu de semis : on sème en sillons, les plants poussent ---------- */
+  var sc=document.getElementById("semis"), sx=sc.getContext("2d"), semeur=document.getElementById("semeur");
+  var potager=document.getElementById("potager"), potTxt=document.getElementById("pot-txt"), potJ=document.getElementById("pot-j");
+  var COL=34, RANG=58, graines=[], plants=[], occupe={}, poussiere=[], dernier=null, distance=0, total=0, souris={x:-999,y:-999}, cacheMinuterie;
+  var paliers=[[10,"Première planche semée"],[25,"La parcelle prend vie"],[50,"Bravo, gardien des terres !"],[100,"Une vraie forêt nourricière"]];
+  function tailleSemis(){ sc.width=innerWidth*dpr; sc.height=innerHeight*dpr; sx.setTransform(dpr,0,0,dpr,0,0); }
+  function majPotager(){
+    var prochain=null, prec=0;
+    for(var i=0;i<paliers.length;i++){ if(total<paliers[i][0]){ prochain=paliers[i]; break; } prec=paliers[i][0]; }
+    var atteint=null; paliers.forEach(function(p){ if(total===p[0]) atteint=p[1]; });
+    if(atteint){ potTxt.innerHTML="<b>"+total+"</b> graines · "+atteint; potager.classList.remove("palier"); void potager.offsetWidth; potager.classList.add("palier"); }
+    else if(total>0) potTxt.innerHTML="<b>"+total+"</b> graine"+(total>1?"s":"")+" semée"+(total>1?"s":"");
+    potJ.style.width=prochain?((total-prec)/(prochain[0]-prec)*100)+"%":"100%";
+  }
+  function semer(cx,cy){
+    var py=cy+scrollY, tx=Math.round(cx/COL)*COL, ty=Math.ceil((py+20)/RANG)*RANG, cle=tx+":"+ty;
+    if(occupe[cle]) return false;
+    occupe[cle]=1;
+    graines.push({x0:cx,y0:py,x1:tx,y1:ty,t:0,d:26+Math.random()*8,r:Math.random()*6});
+    total++; majPotager(); return true;
+  }
+  function bouge(e){
+    souris.x=e.clientX; souris.y=e.clientY;
+    if(e.pointerType && e.pointerType!=="mouse") return;
+    var surLien=!!e.target.closest("a,button,input,label");
+    semeur.classList.toggle("on",!surLien);
+    semeur.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)";
+    potager.classList.add("on"); clearTimeout(cacheMinuterie);
+    if(surLien){ dernier=null; return; }
+    if(dernier){ var dx=e.clientX-dernier.x, dy=e.clientY-dernier.y; distance+=Math.sqrt(dx*dx+dy*dy);
+      if(distance>COL*.9){ distance=0; if(semer(e.clientX,e.clientY)){ semeur.classList.add("seme"); setTimeout(function(){semeur.classList.remove("seme");},140); } } }
+    dernier={x:e.clientX,y:e.clientY};
+  }
+  if(!calme){
+    [].slice.call(document.querySelectorAll(".semer")).forEach(function(z){
+      z.addEventListener("pointermove", bouge);
+      z.addEventListener("pointerleave", function(){ semeur.classList.remove("on"); dernier=null; souris.x=-999; cacheMinuterie=setTimeout(function(){ potager.classList.remove("on"); },1800); });
+      z.addEventListener("pointerdown", function(e){
+        if(e.target.closest("a,button,input,label")) return;
+        potager.classList.add("on"); clearTimeout(cacheMinuterie);
+        for(var k=-2;k<=2;k++) semer(e.clientX+k*COL, e.clientY);
+        if(e.pointerType!=="mouse") cacheMinuterie=setTimeout(function(){ potager.classList.remove("on"); },2500);
+      });
+    });
+  }
+  function ease(k){ return 1-Math.pow(1-k,3); }
+  function rebond(k){ var c=1.7; return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2); }
+  function clamp01(v){ return v<0?0:v>1?1:v; }
+  function feuille(lg,lar,c1,c2){
+    var g=sx.createLinearGradient(0,0,lg,0); g.addColorStop(0,c1); g.addColorStop(1,c2);
+    sx.fillStyle=g; sx.beginPath(); sx.moveTo(0,0); sx.bezierCurveTo(lg*.3,-lar,lg*.75,-lar*.9,lg,0); sx.bezierCurveTo(lg*.75,lar*.55,lg*.3,lar*.6,0,0); sx.fill();
+    sx.strokeStyle="rgba(28,41,22,.45)"; sx.lineWidth=.8; sx.beginPath(); sx.moveTo(1,0); sx.quadraticCurveTo(lg*.5,-lar*.12,lg*.92,0); sx.stroke();
+  }
+  function dessinePlant(p,now){
+    var a=(now-p.ne)/1000, y=p.y-scrollY, x=p.x;
+    if(y<-80||y>innerHeight+30) return;
+    var fin=p.vie, alpha=a>fin-1.2?clamp01((fin-a)/1.2):1;
+    sx.globalAlpha=alpha;
+    var dxs=souris.x-x, dys=souris.y-(y-p.h*.6), proche=dxs*dxs+dys*dys<900;
+    if(proche) p.agite=1; p.agite*=.96;
+    var vent=Math.sin(now/700+x*.05)*1.6+Math.sin(now/90)*p.agite*5;
+    // butte de terre
+    var b=ease(clamp01(a/.25));
+    sx.fillStyle="#3A2A16"; sx.beginPath(); sx.ellipse(x,y+1,9*b,3.4*b,0,0,6.283); sx.fill();
+    sx.fillStyle="#6B4C2A"; sx.beginPath(); sx.ellipse(x,y,7*b,2.2*b,0,Math.PI,6.283); sx.fill();
+    // tige
+    var t=ease(clamp01((a-.15)/.9)), h=p.h*t; if(t<=0){ sx.globalAlpha=1; return; }
+    var tx=x+vent*t, ty=y-h;
+    sx.strokeStyle="#6E9A55"; sx.lineWidth=2.4; sx.lineCap="round";
+    sx.beginPath(); sx.moveTo(x,y); sx.quadraticCurveTo(x+p.s*3+vent*.4,y-h*.55,tx,ty); sx.stroke();
+    // cotylédons
+    var c=rebond(clamp01((a-.5)/.5)); if(c>0){ var cy=y-h*.45, cx=x+vent*.45;
+      sx.save(); sx.translate(cx,cy); sx.rotate(-2.5+vent*.02); sx.scale(c,c); feuille(9,4.5,"#8DB27C","#B9D49B"); sx.restore();
+      sx.save(); sx.translate(cx,cy); sx.rotate(-.64+vent*.02); sx.scale(c,c); feuille(9,4.5,"#8DB27C","#B9D49B"); sx.restore(); }
+    // vraies feuilles
+    var f=rebond(clamp01((a-.95)/.6)); if(f>0){
+      sx.save(); sx.translate(tx,ty); sx.rotate(-2.25+vent*.03); sx.scale(f,f); feuille(15,7,"#436336","#7FA66A"); sx.restore();
+      sx.save(); sx.translate(tx,ty); sx.rotate(-.9+vent*.03); sx.scale(f,f); feuille(15,7,"#436336","#7FA66A"); sx.restore(); }
+    // bouton doré pour certains plants
+    if(p.fleur){ var o=rebond(clamp01((a-1.6)/.5)); if(o>0){ sx.save(); sx.translate(tx,ty-2); sx.scale(o,o); var gr=sx.createRadialGradient(-1,-1,0,0,0,5); gr.addColorStop(0,"#F6DA9C"); gr.addColorStop(1,"#C98E36"); sx.fillStyle=gr; sx.beginPath(); sx.arc(0,0,4.2,0,6.283); sx.fill(); sx.restore(); } }
+    sx.globalAlpha=1;
+  }
+  function dessineSemis(now){
+    sx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=graines.length-1;i>=0;i--){
+      var g=graines[i]; g.t++; var k=g.t/g.d, e=ease(k);
+      var gx=g.x0+(g.x1-g.x0)*e, gy=g.y0+(g.y1-g.y0)*k*k - Math.sin(k*Math.PI)*28 - scrollY;
+      if(k>=1){ plants.push({x:g.x1,y:g.y1,ne:now,h:20+Math.random()*12,s:Math.random()<.5?-1:1,fleur:Math.random()<.22,vie:9+Math.random()*3,agite:0});
+        for(var q=0;q<6;q++) poussiere.push({x:g.x1,y:g.y1,vx:(Math.random()-.5)*2.4,vy:-Math.random()*2.2,v:1});
+        graines.splice(i,1); continue; }
+      sx.save(); sx.translate(gx,gy); sx.rotate(g.r+k*6);
+      var gg=sx.createRadialGradient(-1,-1,0,0,0,5); gg.addColorStop(0,"#F3CF8A"); gg.addColorStop(1,"#9A6A2C");
+      sx.fillStyle=gg; sx.beginPath(); sx.ellipse(0,0,3,4.3,0,0,6.283); sx.fill(); sx.restore();
+    }
+    for(var d=poussiere.length-1;d>=0;d--){ var u=poussiere[d]; u.vy+=.15; u.x+=u.vx; u.y+=u.vy; u.v-=.035; if(u.v<=0){ poussiere.splice(d,1); continue; }
+      sx.fillStyle="rgba(120,86,52,"+u.v.toFixed(2)+")"; sx.beginPath(); sx.arc(u.x,u.y-scrollY,1.6,0,6.283); sx.fill(); }
+    for(var j=plants.length-1;j>=0;j--){ var p=plants[j]; if((now-p.ne)/1000>p.vie){ delete occupe[p.x+":"+p.y]; plants.splice(j,1); continue; } dessinePlant(p,now); }
+    if(plants.length>160){ var vieux=plants.shift(); delete occupe[vieux.x+":"+vieux.y]; }
+  }
+
+
+  /* ---------- Vidéo pédagogique ---------- */
+  var vs=document.getElementById("video-sols"), lire=document.getElementById("lire");
+  lire.addEventListener("click", function(){ vs.muted=false; vs.controls=true; lire.hidden=true; var p=vs.play(); if(p&&p.catch) p.catch(function(){ vs.muted=true; vs.play().catch(function(){}); }); });
+  vs.addEventListener("ended", function(){ vs.controls=false; lire.hidden=false; });
+
+  (function(){ /* ODD et don : portée isolée */
+  /* ---------- Objectifs de développement durable ---------- */
+  var ODD=[{n:2,c:"#DDA63A",t:"Faim « zéro »",d:"Des sols fertiles produisent davantage. Nous formons les producteurs à des pratiques qui améliorent durablement les rendements et renforcent la sécurité alimentaire des familles."},{n:4,c:"#C5192D",t:"Éducation de qualité",d:"Formations pratiques sur la parcelle, sensibilisation dans les écoles et les quartiers : nous transmettons les savoirs de la gestion durable des sols à une nouvelle génération."},{n:5,c:"#FF3A21",t:"Égalité entre les sexes",d:"Nous visons 50 % de participation féminine dans nos formations et confions 30 % des postes de coordination à des femmes, pour renforcer leur place dans l'agriculture."},{n:12,c:"#BF8B2E",t:"Consommation et production responsables",d:"Compost, paillage, agroécologie : nous encourageons des modes de production qui préservent les ressources au lieu de les épuiser."},{n:13,c:"#3F7E44",t:"Mesures relatives à la lutte contre les changements climatiques",d:"Un sol vivant stocke du carbone et résiste mieux à la sécheresse comme aux pluies intenses. Nous aidons les communautés à s'adapter."},{n:15,c:"#56C02B",t:"Vie terrestre",d:"Restaurer les terres dégradées et protéger la biodiversité du sol : c'est le cœur de notre mission."},{n:17,c:"#19486A",t:"Partenariats pour la réalisation des objectifs",d:"Institutions, société civile, chercheurs et collectivités : nous agissons en réseau, parce qu'aucun acteur ne restaure seul les sols d'un pays."}], oddI=0, oddAuto=!calme, oddT0=performance.now(), ODD_DUREE=6500;
+  var oddTuiles=[].slice.call(document.querySelectorAll(".odd-tuile")), oddDet=document.getElementById("odd-detail"), oddSec=document.getElementById("odd"), oddVis=false;
+  function montreOdd(i){
+    oddI=i; var o=ODD[i];
+    oddTuiles.forEach(function(t,k){ t.setAttribute("aria-selected", k===i?"true":"false"); });
+    oddDet.style.setProperty("--c",o.c);
+    document.getElementById("odd-gros").textContent=o.n; document.getElementById("odd-n").textContent=o.n;
+    document.getElementById("odd-titre").textContent=o.t; document.getElementById("odd-txt").textContent=o.d;
+    oddDet.querySelectorAll(".haut,.bas").forEach(function(el){ el.classList.remove("entre"); void el.offsetWidth; el.classList.add("entre"); });
+    oddT0=performance.now();
+  }
+  oddTuiles.forEach(function(t,k){ t.addEventListener("click", function(){ oddAuto=false; document.getElementById("odd-p").style.width="0"; montreOdd(k); }); });
+  document.querySelector(".odd-tuiles").addEventListener("keydown", function(e){
+    var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0; if(!d) return;
+    e.preventDefault(); oddAuto=false; var k=(oddI+d+ODD.length)%ODD.length; montreOdd(k); oddTuiles[k].focus(); });
+  new IntersectionObserver(function(es){ oddVis=es[0].isIntersecting; if(oddVis) oddT0=performance.now(); },{threshold:.35}).observe(oddSec);
+
+  /* ---------- Faire un don : la parcelle ---------- */
+  var fmt=function(n){ return Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g," "); };
+  // Équivalences indicatives (coût d'une unité en FCFA) : à valider par l'équipe DuSol.
+  var CAUSES={
+    pepiniere:{cout:500,  lab:function(q){ return q+(q>1?" plants":" plant"); },          u:function(q){ return q>1?"plants de pépinière":"plant de pépinière"; },
+               frac:"d'un plant", phr:function(q){ return "vous faites pousser <strong>"+q+"</strong> dans une pépinière communautaire, prêts à être replantés."; }},
+    restaurer:{cout:1000, lab:function(q){ return q+" m²"; },                                u:function(){ return "m² de terre restaurée"; },
+               frac:"d'un m²", phr:function(q){ return "vous aidez à restaurer <strong>"+q+"</strong> de terre dégradée, avec du compost, du paillage et une couverture végétale."; }},
+    former:   {cout:5000, lab:function(q){ return q+(q>1?" journées":" journée"); },      u:function(q){ return q>1?"journées de formation":"journée de formation"; },
+               frac:"d'une journée de formation", phr:function(q){ return "vous offrez <strong>"+q+"</strong> de formation pratique à de jeunes ambassadeurs du sol."; }},
+    equiper:  {cout:10000,lab:function(q){ return q+(q>1?" productrices":" productrice"); }, u:function(q){ return q>1?"productrices équipées":"productrice équipée"; },
+               frac:"d'un kit de semences", phr:function(q){ return "vous équipez <strong>"+q+"</strong> d'un kit de semences et de petits outils."; }}
+  };
+  var NIVEAUX=[[0,"Graine"],[5000,"Pousse"],[25000,"Arbre"],[50000,"Forêt"]];
+  var cause="pepiniere", montant=10000, mensuel=false, niveauActuel=-1;
+  var rng=document.getElementById("don-range"), saisie=document.getElementById("don-saisie"), btnDon=document.getElementById("btn-don");
+  var impN=document.getElementById("imp-n"), impU=document.getElementById("imp-u"), impPlus=document.getElementById("imp-plus"), impPhrase=document.getElementById("imp-phrase");
+  var montantsBtns=[].slice.call(document.querySelectorAll("#montants button")), causesBtns=[].slice.call(document.querySelectorAll(".cause"));
+
+  // Le curseur suit une échelle logarithmique : plus fin pour les petits montants.
+  function posVersMontant(p){ var m=1000*Math.pow(100,p/1000); var pas=m<10000?500:m<50000?1000:5000; return Math.max(1000,Math.round(m/pas)*pas); }
+  function montantVersPos(m){ return Math.max(0,Math.min(1000,1000*Math.log(Math.max(m,1000)/1000)/Math.log(100))); }
+
+  function majDon(source){
+    var c=CAUSES[cause], n=montant/c.cout, q=Math.floor(n);
+    if(source!=="saisie") saisie.value=fmt(montant);
+    if(source!=="range") rng.value=montantVersPos(montant);
+    rng.style.setProperty("--p",(rng.value/10)+"%");
+    montantsBtns.forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.m===montant?"true":"false"); });
+    btnDon.textContent="Faire un don de "+fmt(montant)+" FCFA"+(mensuel?" par mois":"");
+    var debut="Avec "+fmt(montant)+" FCFA"+(mensuel?" par mois":"")+", ", txt;
+    if(q>=1){ txt=debut+c.phr(c.lab(q)); cible.n=q; cible.pct=false; impU.textContent=c.u(q); }
+    else { var pct=Math.max(1,Math.round(n*100)); txt=debut+"vous financez <strong>"+pct+" %</strong> "+c.frac+"."; cible.n=pct; cible.pct=true; impU.textContent=c.frac; }
+    if(mensuel){ var an=Math.floor(n*12); if(an>=1) txt+=" Sur un an, cela représente <strong>"+c.lab(an)+"</strong>."; }
+    impPhrase.innerHTML=txt;
+    var surplus=q-CELL.length; impPlus.hidden=surplus<=0; if(surplus>0) impPlus.textContent="+ "+fmt(surplus)+" au-delà de la parcelle";
+    var niv=0, annuel=montant*(mensuel?12:1); NIVEAUX.forEach(function(v,i){ if(annuel>=v[0]) niv=i; });
+    document.getElementById("niv-nom").textContent=NIVEAUX[niv][1];
+    document.querySelectorAll("#niv li").forEach(function(li,i){ li.classList.toggle("on",i<=niv); });
+    if(niveauActuel>=0&&niv>niveauActuel){ var nb=document.querySelector(".niveau"); nb.classList.remove("monte"); void nb.offsetWidth; nb.classList.add("monte"); }
+    niveauActuel=niv;
+    poseCibles(n);
+    document.getElementById("merci").hidden=true; floraison=0;
+  }
+
+  /* Dessin de la parcelle */
+  var pc=document.getElementById("parcelle"), px=pc.getContext("2d"), PW=0, PH=0, RANGS=4, COLS=10, CELL=[], cible={n:0,pct:false}, affiche=0, floraison=0, parcVis=false;
+  var s0=11; function alea(){ s0=(s0*9301+49297)%233280; return s0/233280; }
+  for(var i=0;i<RANGS*COLS;i++) CELL.push({v:0,de:0,but:0,t0:0,sd:alea(),jx:(alea()-.5)*.28,jy:(alea()-.5)*.25});
+  // Ordre de remplissage : rang de devant d'abord, du centre vers les bords.
+  var ORDRE=[]; for(var r=RANGS-1;r>=0;r--){ var cs=[]; for(var c=0;c<COLS;c++) cs.push(c); cs.sort(function(a,b){ return Math.abs(a-(COLS-1)/2)-Math.abs(b-(COLS-1)/2)||a-b; }); cs.forEach(function(c){ ORDRE.push(r*COLS+c); }); }
+  var nPrec=0;
+  function poseCibles(n, depuisZero){
+    var t=performance.now(), base=depuisZero?0:nPrec;
+    ORDRE.forEach(function(idx,k){
+      var cel=CELL[idx], but=Math.max(0,Math.min(1,n-k));
+      if(depuisZero){ cel.v=0; }
+      if(but!==cel.but||depuisZero){
+        cel.de=cel.v; cel.but=but;
+        cel.t0=t+(but>cel.v ? Math.max(0,k-Math.floor(base))*38 : Math.max(0,Math.ceil(base)-1-k)*16);
+      }
+    });
+    nPrec=n;
+  }
+  function tailleParcelle(){ var r=pc.getBoundingClientRect(); PW=r.width; PH=r.height; pc.width=Math.round(PW*dpr); pc.height=Math.round(PH*dpr); px.setTransform(dpr,0,0,dpr,0,0); }
+  function ease(x){ return 1-Math.pow(1-x,3); }
+  function rebond(x){ var c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); }
+  function cl(x){ return x<0?0:x>1?1:x; }
+  function geo(idx){
+    var r=Math.floor(idx/COLS), c=idx%COLS, f=(r+.5)/RANGS, cel=CELL[idx];
+    var hz=PH*.36, bas=PH*.83, y=hz+(bas-hz)*(.1+.86*f);
+    var lb=PW*.66, lf=PW*1.02, l=lb+(lf-lb)*f;
+    var pas=l/COLS, s=.58+.42*f;
+    return {x:PW/2-l/2+pas*(c+.5+cel.jx), y:y+cel.jy*pas*.18, u:Math.min(pas*.92,PH*.2)*s, s:s};
+  }
+  function feuille(x,y,ang,len,clair){
+    if(len<=.5) return;
+    px.save(); px.translate(x,y); px.rotate(ang);
+    var g=px.createLinearGradient(0,0,len,0); g.addColorStop(0,"#436336"); g.addColorStop(1,clair||"#8DB872");
+    px.fillStyle=g; px.beginPath(); px.moveTo(0,0);
+    px.bezierCurveTo(len*.3,-len*.42,len*.75,-len*.34,len,0); px.bezierCurveTo(len*.7,len*.3,len*.3,len*.3,0,0); px.fill();
+    px.strokeStyle="rgba(28,41,22,.45)"; px.lineWidth=Math.max(.6,len*.04); px.beginPath(); px.moveTo(0,0); px.lineTo(len*.85,0); px.stroke();
+    px.restore();
+  }
+  function tige(x,y,h,sw,ep){ px.strokeStyle="#5E8A47"; px.lineWidth=ep; px.lineCap="round"; px.beginPath(); px.moveTo(x,y); px.quadraticCurveTo(x+sw*.4,y-h*.55,x+sw,y-h); px.stroke(); }
+  function pousse(x,y,u,g,sd,t){
+    if(g<=0) return;
+    var sw=Math.sin(t/950+sd*7)*u*.07*g, h=u*(.3+.55*g)*(.85+sd*.3), tx=x+sw, ty=y-h;
+    tige(x,y,h,sw,Math.max(1.2,u*.055));
+    var k=rebond(cl(g*1.25)), L=u*.36*k;
+    feuille(tx,ty,-.5-Math.PI/2+sw*.02,L*.9); feuille(tx,ty,.5-Math.PI/2+sw*.02,L*.9);
+    if(g>.55){ var g2=rebond(cl((g-.55)/.45)); feuille(x+sw*.5,y-h*.5,-2.6,u*.3*g2,"#7FA66A"); feuille(x+sw*.5,y-h*.55,-.55,u*.3*g2,"#7FA66A"); }
+    return {x:tx,y:ty-L*.3};
+  }
+  function trou(x,y,u){ px.fillStyle="rgba(23,17,10,.4)"; px.beginPath(); px.ellipse(x,y,u*.13,u*.045,0,0,7); px.fill(); }
+  function ombre(x,y,u,k){ px.fillStyle="rgba(23,17,10,"+(.3*k)+")"; px.beginPath(); px.ellipse(x,y,u*.3,u*.07,0,0,7); px.fill(); }
+
+  var DESSIN={
+    pepiniere:function(x,y,u,v,sd,t){
+      var a=rebond(cl(v*2.2)); if(a<=0){ trou(x,y,u); return; }
+      ombre(x,y+u*.02,u,a);
+      px.save(); px.translate(x,y); px.scale(a,a);
+      px.fillStyle="#1A130A"; px.beginPath(); px.moveTo(-u*.2,-u*.3); px.lineTo(u*.2,-u*.3); px.lineTo(u*.17,0); px.quadraticCurveTo(0,u*.05,-u*.17,0); px.closePath(); px.fill();
+      px.fillStyle="#2E2214"; px.fillRect(-u*.21,-u*.33,u*.42,u*.06);
+      px.fillStyle="#6B4A2A"; px.beginPath(); px.ellipse(0,-u*.31,u*.19,u*.035,0,0,7); px.fill();
+      px.restore();
+      return pousse(x,y-u*.31*a,u,cl((v-.25)/.75),sd,t);
+    },
+    restaurer:function(x,y,u,v,sd,t){
+      var rx=u*.5, ry=u*.18;
+      px.fillStyle="#A98C5E"; px.beginPath(); px.ellipse(x,y,rx,ry,0,0,7); px.fill();
+      px.strokeStyle="rgba(84,62,34,.75)"; px.lineWidth=Math.max(.7,u*.02); px.beginPath();
+      px.moveTo(x-rx*.7,y-ry*.1); px.lineTo(x-rx*.25,y+ry*.2); px.lineTo(x+rx*.1,y-ry*.25); px.lineTo(x+rx*.6,y+ry*.15);
+      px.moveTo(x-rx*.25,y+ry*.2); px.lineTo(x-rx*.15,y+ry*.7); px.moveTo(x+rx*.1,y-ry*.25); px.lineTo(x+rx*.2,y-ry*.75); px.stroke();
+      if(v<=0) return;
+      var k=ease(cl(v*1.5));
+      px.fillStyle="#3A2814"; px.beginPath(); px.ellipse(x,y,rx*k*1.02,ry*k*1.05,0,0,7); px.fill();
+      px.strokeStyle="rgba(201,151,82,"+(.85*k)+")"; px.lineWidth=Math.max(.8,u*.03); px.lineCap="round"; px.beginPath();
+      for(var j=0;j<7;j++){ var a=j*2.4+sd*6, rr=.25+.6*((j*.37+sd)%1); var mx=x+Math.cos(a)*rx*rr*k, my=y+Math.sin(a)*ry*rr*k; px.moveTo(mx-u*.06,my-u*.01); px.lineTo(mx+u*.06,my+u*.012); }
+      px.stroke();
+      var g=cl((v-.4)/.6), pos=[[-.28,.05],[.04,-.12],[.3,.06]], haut=null;
+      pos.forEach(function(p,j){ var h=pousse(x+rx*p[0]*2*.5,y+ry*p[1]*2,u*.55,cl(g*1.15-j*.12),sd+j*.3,t); if(j===1) haut=h; });
+      return haut;
+    },
+    former:function(x,y,u,v,sd,t){
+      var k=rebond(cl(v*1.4)); if(k<=0){ trou(x,y,u); return; }
+      var corps=["#DFA851","#F5F1E8","#7FA66A","#C9874A"][Math.floor(sd*4)], peau=["#6B4423","#8D5A34","#5A3A1E"][Math.floor(sd*7)%3];
+      var bob=Math.sin(t/700+sd*9)*u*.015;
+      ombre(x,y+u*.02,u,k);
+      px.save(); px.translate(x,y+bob); px.scale(k,k);
+      px.fillStyle=corps; px.beginPath(); px.moveTo(-u*.21,0); px.lineTo(-u*.21,-u*.28); px.quadraticCurveTo(-u*.21,-u*.48,0,-u*.48); px.quadraticCurveTo(u*.21,-u*.48,u*.21,-u*.28); px.lineTo(u*.21,0); px.closePath(); px.fill();
+      px.fillStyle="rgba(23,17,10,.12)"; px.fillRect(-u*.21,-u*.12,u*.42,u*.12);
+      px.fillStyle=peau; px.beginPath(); px.arc(0,-u*.62,u*.13,0,7); px.fill();
+      px.restore();
+      var g=cl((v-.6)/.4); if(g>0){ var yy=y+bob-u*.8*k; feuille(x,yy,-Math.PI/2-.5,u*.2*rebond(g),"#F3CF8A"); feuille(x,yy,-Math.PI/2+.5,u*.2*rebond(g),"#F3CF8A"); }
+      return {x:x,y:y-u*.95};
+    },
+    equiper:function(x,y,u,v,sd,t){
+      var k=rebond(cl(v*1.4)); if(k<=0){ trou(x,y,u); return; }
+      ombre(x,y+u*.02,u,k);
+      px.save(); px.translate(x,y); px.scale(k,k);
+      px.fillStyle="#E6DCC7"; px.strokeStyle="#B49E74"; px.lineWidth=Math.max(.8,u*.025);
+      px.beginPath(); px.moveTo(-u*.2,0); px.bezierCurveTo(-u*.3,-u*.2,-u*.22,-u*.38,-u*.1,-u*.44); px.lineTo(u*.1,-u*.44); px.bezierCurveTo(u*.22,-u*.38,u*.3,-u*.2,u*.2,0); px.quadraticCurveTo(0,u*.04,-u*.2,0); px.closePath(); px.fill(); px.stroke();
+      px.fillStyle="#E6DCC7"; px.beginPath(); px.moveTo(-u*.1,-u*.44); px.lineTo(-u*.15,-u*.56); px.lineTo(u*.15,-u*.56); px.lineTo(u*.1,-u*.44); px.closePath(); px.fill(); px.stroke();
+      px.fillStyle="#8A6A3C"; px.fillRect(-u*.12,-u*.47,u*.24,u*.05);
+      px.fillStyle="#436336"; px.beginPath(); px.arc(0,-u*.22,u*.07,0,7); px.fill();
+      px.fillStyle="#DFA851"; [[.24,-.02],[.31,.01],[.27,.04]].forEach(function(p){ px.beginPath(); px.ellipse(p[0]*u,p[1]*u,u*.03,u*.02,.4,0,7); px.fill(); });
+      px.restore();
+      return {x:x,y:y-u*.62*k};
+    }
+  };
+  function decor(t){
+    var W=PW,H=PH,hz=H*.36,bas=H*.83;
+    var g=px.createLinearGradient(0,0,0,hz); g.addColorStop(0,"#16210F"); g.addColorStop(1,"#3A4A28"); px.fillStyle=g; px.fillRect(0,0,W,hz+2);
+    var sx=W*.84, sy=hz*.92, halo=px.createRadialGradient(sx,sy,0,sx,sy,W*.3); halo.addColorStop(0,"rgba(223,168,81,.55)"); halo.addColorStop(1,"rgba(223,168,81,0)");
+    px.fillStyle=halo; px.fillRect(0,0,W,hz+2);
+    px.fillStyle="#DFA851"; px.beginPath(); px.arc(sx,sy,H*.07,0,7); px.fill();
+    px.fillStyle="#2B3A1F"; px.beginPath(); px.moveTo(0,hz); for(var xx=0;xx<=W;xx+=W/12){ px.lineTo(xx,hz-H*.035-Math.sin(xx/W*7+1)*H*.022); } px.lineTo(W,hz); px.closePath(); px.fill();
+    var sol=px.createLinearGradient(0,hz,0,bas); sol.addColorStop(0,"#5C4126"); sol.addColorStop(1,"#6E4D2B");
+    px.fillStyle=sol; px.beginPath(); px.moveTo(W*.17,hz); px.lineTo(W*.83,hz); px.lineTo(W*1.02,bas); px.lineTo(-W*.02,bas); px.closePath(); px.fill();
+    px.fillStyle="#24331A"; px.beginPath(); px.moveTo(0,hz); px.lineTo(W*.17,hz); px.lineTo(-W*.02,bas); px.lineTo(0,bas); px.closePath(); px.fill();
+    px.beginPath(); px.moveTo(W,hz); px.lineTo(W*.83,hz); px.lineTo(W*1.02,bas); px.lineTo(W,bas); px.closePath(); px.fill();
+    for(var r=0;r<RANGS;r++){ var p=geo(r*COLS), q=geo(r*COLS+COLS-1), y=p.y+p.u*.04;
+      px.strokeStyle="rgba(30,20,10,.38)"; px.lineWidth=2*p.s; px.beginPath(); px.moveTo(p.x-p.u*.6,y); px.lineTo(q.x+q.u*.6,y); px.stroke();
+      px.strokeStyle="rgba(150,112,70,.35)"; px.lineWidth=1.2*p.s; px.beginPath(); px.moveTo(p.x-p.u*.6,y+3*p.s); px.lineTo(q.x+q.u*.6,y+3*p.s); px.stroke(); }
+    var couches=["#4C371D","#3A2915","#2A1E10","#17110A"], ep=(H-bas)/couches.length;
+    couches.forEach(function(col,i){ var y0=bas+i*ep; px.fillStyle=col; px.beginPath(); px.moveTo(0,y0+3);
+      for(var xx=0;xx<=W;xx+=W/16){ px.lineTo(xx,y0+Math.sin(xx/W*9+i*2)*3); } px.lineTo(W,H); px.lineTo(0,H); px.closePath(); px.fill(); });
+    px.fillStyle="rgba(230,220,199,.16)"; for(var j=0;j<26;j++){ var cx=((j*137.5)%100)/100*W, cy=bas+6+((j*61)%100)/100*(H-bas-8); px.beginPath(); px.ellipse(cx,cy,2+(j%3),1.4+(j%2),0,0,7); px.fill(); }
+  }
+  function fleur(x,y,r,k){
+    if(k<=0) return; px.save(); px.translate(x,y); px.scale(k,k); px.fillStyle="#F5F1E8";
+    for(var j=0;j<5;j++){ px.beginPath(); px.ellipse(Math.cos(j*1.2566)*r*.55,Math.sin(j*1.2566)*r*.55,r*.42,r*.3,j*1.2566,0,7); px.fill(); }
+    px.fillStyle="#DFA851"; px.beginPath(); px.arc(0,0,r*.32,0,7); px.fill(); px.restore();
+  }
+  function dessineParcelle(now){
+    if(!PW) return;
+    px.clearRect(0,0,PW,PH); decor(now);
+    var f=CAUSES[cause], dess=DESSIN[cause];
+    for(var idx=0;idx<CELL.length;idx++){
+      var cel=CELL[idx], p=geo(idx), a=cl((now-cel.t0)/(cel.but>cel.de?620:280));
+      cel.v=calme?cel.but:cel.de+(cel.but-cel.de)*ease(a);
+      var tete=dess(p.x,p.y,p.u,cel.v,cel.sd,now);
+      if(floraison&&cel.but>=1&&tete){ var kf=rebond(cl((now-floraison-ORDRE.indexOf(idx)*30)/500)); fleur(tete.x,tete.y,p.u*.14,kf); }
+    }
+    var d=cible.n-affiche; affiche=Math.abs(d)<.5?cible.n:affiche+d*.18;
+    impN.textContent=fmt(affiche)+(cible.pct?" %":"");
+  }
+
+  causesBtns.forEach(function(b){ b.addEventListener("click", function(){
+    causesBtns.forEach(function(o){ o.setAttribute("aria-checked","false"); }); b.setAttribute("aria-checked","true");
+    cause=b.dataset.c; affiche=0; majDon(); poseCibles(montant/CAUSES[cause].cout,true);
+  }); });
+  document.querySelector(".causes").addEventListener("keydown", function(e){
+    var d=e.key==="ArrowDown"||e.key==="ArrowRight"?1:e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:0; if(!d) return; e.preventDefault();
+    var k=causesBtns.findIndex(function(b){ return b.dataset.c===cause; }); var nb=causesBtns[(k+d+causesBtns.length)%causesBtns.length]; nb.click(); nb.focus(); });
+  rng.addEventListener("input", function(){ montant=posVersMontant(+rng.value); majDon("range"); });
+  saisie.addEventListener("input", function(){ var v=parseInt(saisie.value.replace(/\D/g,""),10); if(v>0){ montant=v; majDon("saisie"); } });
+  saisie.addEventListener("blur", function(){ if(montant<500) montant=500; saisie.value=fmt(montant); majDon(); });
+  montantsBtns.forEach(function(b){ b.addEventListener("click", function(){ montant=+b.dataset.m; majDon(); }); });
+  document.getElementById("don-une").addEventListener("click", function(){ mensuel=false; this.setAttribute("aria-pressed","true"); document.getElementById("don-mois").setAttribute("aria-pressed","false"); majDon(); });
+  document.getElementById("don-mois").addEventListener("click", function(){ mensuel=true; this.setAttribute("aria-pressed","true"); document.getElementById("don-une").setAttribute("aria-pressed","false"); majDon(); });
+  document.getElementById("form-don").addEventListener("submit", function(e){ e.preventDefault();
+    var c=CAUSES[cause], q=Math.floor(montant/c.cout), nom=document.querySelector('.cause[aria-checked="true"] b').textContent.toLowerCase();
+    majDon();
+    document.getElementById("merci-titre").textContent=document.getElementById("niv-nom").textContent==="Forêt"?"Merci, vous faites pousser une forêt !":"Merci pour votre générosité !";
+    document.getElementById("merci-txt").textContent="Votre don de "+fmt(montant)+" FCFA"+(mensuel?" par mois":"")+" servira à "+nom+(q>=1&&cause!=="equiper"?" ("+c.lab(q)+")":"")+". Pour le finaliser, contactez l'équipe de DuSol Togo, qui vous indiquera les moyens de paiement disponibles.";
+    document.getElementById("merci").hidden=false; floraison=performance.now();
+  });
+  new IntersectionObserver(function(es){ parcVis=es[0].isIntersecting; },{rootMargin:"100px"}).observe(pc);
+  addEventListener("resize", tailleParcelle);
+  tailleParcelle(); majDon(); poseCibles(montant/CAUSES[cause].cout,true);
+  (function boucleDon(now){
+    if(parcVis) dessineParcelle(now);
+    if(oddAuto&&oddVis){ var e=(now-oddT0)/ODD_DUREE; document.getElementById("odd-p").style.width=Math.min(100,e*100)+"%"; if(e>=1) montreOdd((oddI+1)%ODD.length); }
+    requestAnimationFrame(boucleDon);
+  })(performance.now());
+  })();
+
+  /* ---------- Racines qui poussent avec la lecture ---------- */
+  var rc=document.getElementById("racines"), rx=rc.getContext("2d"), qui=document.getElementById("qui-sommes-nous"), segs=[], RW=0, RH=0;
+  function genRacines(){
+    RW=qui.clientWidth; RH=qui.clientHeight; rc.width=RW*dpr; rc.height=RH*dpr; rx.setTransform(dpr,0,0,dpr,0,0);
+    segs=[]; var s=7; function rnd(){ s=(s*9301+49297)%233280; return s/233280; }
+    function pousse(x,y,a,l,ep,p){ var n=Math.max(3,Math.round(l/14)),px=x,py=y; for(var i=0;i<n;i++){ a+=(rnd()-.5)*.5; a=a*.9+Math.PI/2*.1; var nx=px+Math.cos(a)*14, ny=py+Math.sin(a)*14; segs.push({x1:px,y1:py,x2:nx,y2:ny,ep:ep*(1-i/n*.6),d:py/RH}); px=nx; py=ny; if(p<3&&rnd()<.12) pousse(px,py,a+(rnd()<.5?-1:1)*(.5+rnd()*.6),l*(.4+rnd()*.35),ep*.6,p+1); } }
+    (RW<700?[.08,.92]:[.04,.96]).forEach(function(c){ pousse(RW*c,0,Math.PI/2,RH*.95,3,0); });
+    segs.sort(function(a,b){return a.d-b.d;});
+  }
+  function dessineRacines(){
+    var r=qui.getBoundingClientRect(), prog=calme?1:Math.max(0,Math.min(1,(innerHeight-r.top)/(r.height+innerHeight*.3)));
+    rx.clearRect(0,0,RW,RH); rx.lineCap="round"; rx.strokeStyle="rgba(223,168,81,.6)";
+    for(var i=0;i<segs.length;i++){ var g=segs[i]; if(g.d>prog*1.15) break; rx.lineWidth=g.ep; rx.beginPath(); rx.moveTo(g.x1,g.y1); rx.lineTo(g.x2,g.y2); rx.stroke(); }
+  }
+
+  /* ---------- Pluie fine sur les actualités ---------- */
+  var pc=document.getElementById("pluie"), px=pc.getContext("2d"), act=document.getElementById("actualites"), gouttes=[], PW=0, PH=0;
+  function initPluie(){ PW=act.clientWidth; PH=act.clientHeight; pc.width=PW*dpr; pc.height=PH*dpr; px.setTransform(dpr,0,0,dpr,0,0); gouttes=[]; for(var i=0;i<70;i++) gouttes.push({x:Math.random()*PW,y:Math.random()*PH,v:1.2+Math.random()*2.4,l:8+Math.random()*16}); }
+  function dessinePluie(){ px.clearRect(0,0,PW,PH); px.strokeStyle="rgba(223,168,81,.15)"; px.lineWidth=1.2; for(var i=0;i<gouttes.length;i++){ var g=gouttes[i]; g.y+=g.v; if(g.y>PH){g.y=-20;g.x=Math.random()*PW;} px.globalAlpha=Math.max(0,1-g.y/PH); px.beginPath(); px.moveTo(g.x,g.y); px.lineTo(g.x,g.y+g.l); px.stroke(); } px.globalAlpha=1; }
+
+  /* ---------- Parallaxe de la mosaïque ---------- */
+  var para=[].slice.call(document.querySelectorAll("[data-para]"));
+  function parallaxe(){ if(calme) return; para.forEach(function(im){ var r=im.parentNode.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; var c=(r.top+r.height/2-innerHeight/2)/innerHeight; im.style.transform="translateY("+(-8+c*-10)+"%)"; }); }
+
+  var visAct=false, visQui=false;
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(e){ visAct=e[0].isIntersecting; }).observe(act);
+    new IntersectionObserver(function(e){ visQui=e[0].isIntersecting; if(visQui) dessineRacines(); }).observe(qui);
+  }
+  function boucle(now){ if(!calme){ dessineSemis(now||performance.now()); if(visAct) dessinePluie(); } requestAnimationFrame(boucle); }
+  function auDefil(){ etat(); jauge(); if(visQui||calme) dessineRacines(); parallaxe(); }
+  addEventListener("scroll", auDefil, {passive:true});
+  var mt; addEventListener("resize", function(){ clearTimeout(mt); mt=setTimeout(function(){ tailleSemis(); genRacines(); initPluie(); auDefil(); },150); });
+  tailleSemis(); genRacines(); initPluie(); auDefil(); dessineRacines(); requestAnimationFrame(boucle);
+
+  /* ---------- Apparitions et compteurs ---------- */
+  var cibles=[].slice.call(document.querySelectorAll(".monte-in"));
+  function compter(el){ var fin=+el.dataset.compte, dep=+(el.dataset.depart||0), t0=null; function pas(t){ if(!t0)t0=t; var k=Math.min(1,(t-t0)/1400), e=1-Math.pow(1-k,3); el.textContent=Math.round(dep+(fin-dep)*e); if(k<1) requestAnimationFrame(pas); } requestAnimationFrame(pas); }
+  if("IntersectionObserver" in window && !calme){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("vu"); io.unobserve(e.target); } }); },{rootMargin:"0px 0px -8% 0px"});
+    cibles.forEach(function(el,i){ el.style.transitionDelay=((i%3)*.08)+"s"; io.observe(el); });
+    var ic=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ compter(e.target); ic.unobserve(e.target); } }); },{threshold:.6});
+    document.querySelectorAll("[data-compte]").forEach(function(el){ ic.observe(el); });
+  } else cibles.forEach(function(el){ el.classList.add("vu"); });
+  setTimeout(function(){ cibles.forEach(function(el){ if(el.getBoundingClientRect().top<innerHeight) el.classList.add("vu"); }); },2500);
+
+  /* ---------- Compte à rebours ---------- */
+  var cible=new Date(2026,11,5,0,0,0);
+  function rebours(){ var s=Math.max(0,Math.floor((cible-new Date())/1000)); document.getElementById("cj").textContent=Math.floor(s/86400); document.getElementById("ch").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0"); document.getElementById("cm").textContent=String(Math.floor(s%3600/60)).padStart(2,"0"); document.getElementById("cs").textContent=String(s%60).padStart(2,"0"); }
+  rebours(); setInterval(rebours,1000);
+
+  /* ---------- Copier ---------- */
+  document.querySelectorAll("[data-copie]").forEach(function(b){ b.addEventListener("click", function(){ var el=document.getElementById(b.dataset.copie); function choisir(){ var r=document.createRange(); r.selectNodeContents(el); var s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Sélectionné"; } try{ navigator.clipboard.writeText(el.textContent.trim()).then(function(){ b.textContent="Copié"; },choisir); }catch(e){ choisir(); } }); });
+})();
+</script>
+
+</body>
+</html>
