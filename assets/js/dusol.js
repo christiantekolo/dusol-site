@@ -507,4 +507,49 @@
     nbBoucle.push(function(now){ if(parcVis) dessineParcelle(now); });
   })();
 
+
+  /* ===== Vidéos des réseaux : le lecteur de la plateforme ne se charge qu'au clic ===== */
+  document.querySelectorAll("[data-integrer]").forEach(function(c){
+    var b=c.querySelector(".jouer-v");
+    if(!b) return;
+    b.addEventListener("click", function(){
+      var f=document.createElement("iframe");
+      f.src=c.dataset.integrer; f.title=c.dataset.titre||"Vidéo";
+      f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write";
+      f.allowFullscreen=true; f.referrerPolicy="strict-origin-when-cross-origin";
+      c.classList.add("actif"); var l=c.closest(".lecteur"); if(l) l.classList.add("actif");
+      c.appendChild(f); f.focus();
+    });
+  });
+  /* Une seule vidéo à la fois */
+  document.addEventListener("play", function(e){
+    document.querySelectorAll("video").forEach(function(v){ if(v!==e.target && !v.paused) v.pause(); });
+  }, true);
+
+  /* ===== Visionneuse de photos ===== */
+  var liens=[].slice.call(document.querySelectorAll("[data-agrandir]"));
+  if(liens.length){
+    var dlg=document.createElement("dialog"); dlg.className="visionneuse"; dlg.setAttribute("aria-label","Photo agrandie");
+    dlg.innerHTML='<span class="compteur num"></span><img alt=""><p></p><button class="fermer" type="button" aria-label="Fermer">×</button><button class="prec" type="button" aria-label="Photo précédente">‹</button><button class="suiv" type="button" aria-label="Photo suivante">›</button>';
+    document.body.appendChild(dlg);
+    var vImg=dlg.querySelector("img"), vTxt=dlg.querySelector("p"), vNb=dlg.querySelector(".compteur"), groupe=[], rang=0, retour=null;
+    function groupeDe(a){ var g=a.closest(".galerie,.medias-ev,.article")||document.body; return liens.filter(function(x){ return g.contains(x); }); }
+    function montre(i){
+      rang=(i+groupe.length)%groupe.length; var a=groupe[rang];
+      vImg.src=a.getAttribute("href"); vImg.alt=a.dataset.legende||""; vTxt.textContent=a.dataset.legende||"";
+      vNb.textContent=groupe.length>1?(rang+1)+" / "+groupe.length:"";
+      dlg.querySelector(".prec").hidden=dlg.querySelector(".suiv").hidden=groupe.length<2;
+    }
+    function ouvre(a){ retour=a; groupe=groupeDe(a); montre(groupe.indexOf(a)); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); document.body.classList.add("menu-ouvert"); }
+    function ferme(){ if(dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+    dlg.addEventListener("close", function(){ document.body.classList.remove("menu-ouvert"); if(retour) retour.focus(); });
+    liens.forEach(function(a){ a.addEventListener("click", function(e){ e.preventDefault(); ouvre(a); }); });
+    dlg.querySelector(".fermer").addEventListener("click", ferme);
+    dlg.querySelector(".prec").addEventListener("click", function(){ montre(rang-1); });
+    dlg.querySelector(".suiv").addEventListener("click", function(){ montre(rang+1); });
+    dlg.addEventListener("click", function(e){ if(e.target===dlg) ferme(); });
+    dlg.addEventListener("keydown", function(e){ if(e.key==="ArrowLeft") montre(rang-1); else if(e.key==="ArrowRight") montre(rang+1); });
+    var x0=null; dlg.addEventListener("touchstart", function(e){ x0=e.touches[0].clientX; }, {passive:true});
+    dlg.addEventListener("touchend", function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) montre(rang+(dx<0?1:-1)); x0=null; });
+  }
 })();
