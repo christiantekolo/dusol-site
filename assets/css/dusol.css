@@ -790,6 +790,14 @@ a.dom .plus{font-size:14px;font-weight:700;color:var(--or)}
 .texte-legal p,.texte-legal li{color:var(--ink);font-size:16px;line-height:1.65}
 .texte-legal p+p{margin-top:12px}
 .texte-legal a{color:var(--vert);font-weight:600}
+.texte-legal h3{font-size:clamp(19px,1.8vw,22px);color:var(--ink);margin:32px 0 10px}
+.texte-legal ul,.texte-legal ol{margin:12px 0;padding-left:22px}
+.texte-legal li+li{margin-top:6px}
+.texte-legal img{display:block;max-width:100%;height:auto;border-radius:16px;margin:28px 0}
+.article .quand{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--vert);margin-bottom:22px}
+.article .citation{margin:0 0 28px;padding:22px 26px;border-radius:16px;background:var(--profond);color:var(--creme);font-size:clamp(19px,2vw,24px);font-weight:700;line-height:1.35}
+.article .retour{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px 28px}
+.actu .lien-fleche+.lien-fleche{margin-left:18px}
 
 /* Page introuvable */
 .introuvable{--bg:var(--vert-nuit);min-height:86vh;display:flex;align-items:center}
@@ -801,3 +809,4 @@ a.dom .plus{font-size:14px;font-weight:700;color:var(--or)}
 @media (max-width:760px){.introuvable .wrap{grid-template-columns:1fr}}
 
 @media (prefers-reduced-motion:reduce){.carte-togo .reg{opacity:1;transform:none}.sceau img{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+.actu h3+blockquote{font-size:clamp(17px,1.6vw,21px)}

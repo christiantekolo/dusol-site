@@ -1,17 +1,17 @@
-<!--{"titre": "Contact", "description": "Contactez DuSol Togo à Lomé : partenariats, demandes d'intervention, Journée mondiale des sols, dons et presse. Courriel : dusoltogo@gmail.com.", "partage": "img/formatrices.jpg", "hero": {"photo": "img/formatrices.jpg", "rubrique": "Contact", "court": true, "h1": ["Parlons", "de <em>vos sols.</em>"], "chapo": "Une question, un projet de partenariat, une demande d'intervention ? L'équipe de DuSol Togo vous répond."}}-->
+<!--{"titre": "Contact", "description": "Contactez DuSol Togo à Lomé : partenariats, demandes d'intervention, Journée mondiale des sols, dons et presse. Courriel : {{courriel}}.", "partage": "img/formatrices.jpg", "hero": {"photo": "img/formatrices.jpg", "rubrique": "Contact", "court": true, "h1": ["Parlons", "de <em>vos sols.</em>"], "chapo": "Une question, un projet de partenariat, une demande d'intervention ? L'équipe de DuSol Togo vous répond."}}-->
 <section class="strate contact bande">
   <div class="wrap grille">
     <div class="monte-in">
       <p class="rubrique">DuSol Togo</p>
       <h2 class="h2" style="font-size:clamp(30px,3.4vw,46px)">Nos coordonnées</h2>
       <div class="coord" style="margin-top:28px">
-        <div><span class="k">Courriel</span><a class="v" id="c-mail" href="mailto:dusoltogo@gmail.com">dusoltogo@gmail.com</a><button class="copier" type="button" data-copie="c-mail">Copier</button></div>
-        <div><span class="k">Téléphone</span><a class="v num" href="tel:+22891812618">+228 91 81 26 18</a><a class="v num" href="tel:+22897713272">+228 97 71 32 72</a></div>
-        <div><span class="k">Siège</span><span class="v">Lomé, Togo</span></div>
+        <div><span class="k">Courriel</span><a class="v" id="c-mail" href="mailto:{{courriel}}">{{courriel}}</a><button class="copier" type="button" data-copie="c-mail">Copier</button></div>
+        <div><span class="k">Téléphone</span>{{telephones contact}}</div>
+        <div><span class="k">Siège</span><span class="v">{{siege}}</span></div>
         <div><span class="k">Suivez-nous</span>{{reseaux clair}}</div>
       </div>
     </div>
-    <form class="form-contact monte-in" id="form-contact" novalidate>
+    <form class="form-contact monte-in" id="form-contact" data-courriel="{{courriel}}" novalidate>
       <h2>Écrivez-nous</h2>
       <div class="duo">
         <div class="ch"><label for="fc-nom">Nom et prénom</label><input id="fc-nom" name="nom" type="text" autocomplete="name" required></div>
@@ -22,7 +22,7 @@
           <option value="ambassadeur">Devenir ambassadeur</option>
           <option value="partenaire">Partenariat</option>
           <option value="intervention">Demande d'intervention</option>
-          <option value="jms">Journée mondiale des sols 2026</option>
+          <option value="jms">{{evenement nom}}</option>
           <option value="don">Faire un don</option>
           <option value="presse">Presse et médias</option>
           <option value="autre" selected>Autre demande</option>
@@ -31,7 +31,7 @@
       <div class="ch"><label for="fc-message">Message</label><textarea id="fc-message" name="message" required></textarea></div>
       <p class="erreur" id="fc-erreur" role="alert" hidden>Merci d'indiquer votre nom et votre message.</p>
       <button type="submit">Préparer mon courriel</button>
-      <p class="ok" id="fc-ok" role="status" hidden>Votre messagerie s'ouvre avec votre message prêt à envoyer. Si rien ne se passe, écrivez-nous à dusoltogo@gmail.com.</p>
+      <p class="ok" id="fc-ok" role="status" hidden>Votre messagerie s'ouvre avec votre message prêt à envoyer. Si rien ne se passe, écrivez-nous à {{courriel}}.</p>
       <p class="info">Ce formulaire ouvre votre messagerie : aucune donnée n'est enregistrée par le site.</p>
     </form>
   </div>
