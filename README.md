@@ -1,7 +1,7 @@
 # DuSol — site web
 
 Site du réseau DuSol (DuSol Sustainable Network) et de sa branche Togo, DuSol Togo.
-En ligne : https://christiantekolo.github.io/dusol-site/
+En ligne : https://dusol-global.github.io/dusol-site/
 
 ## Pages
 
@@ -70,7 +70,7 @@ Carte du Togo : limites régionales geoBoundaries, d'après © contributeurs d'O
 1. Acheter le domaine, puis créer chez le bureau d'enregistrement :
    - quatre enregistrements `A` pour `@` : `185.199.108.153`, `185.199.109.153`,
      `185.199.110.153`, `185.199.111.153` ;
-   - un enregistrement `CNAME` pour `www` : `christiantekolo.github.io`.
+   - un enregistrement `CNAME` pour `www` : `dusol-global.github.io`.
 2. Dans GitHub : Settings → Pages → Custom domain, saisir le domaine et enregistrer.
    GitHub ajoute un fichier `CNAME` au dépôt.
 3. L'action reconstruit alors le site avec la nouvelle adresse (liens de partage, sitemap, page 404).
