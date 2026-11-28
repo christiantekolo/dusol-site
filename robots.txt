@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://christiantekolo.github.io/dusol-site/sitemap.xml
