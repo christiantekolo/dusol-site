@@ -553,9 +553,9 @@ footer.site .bas a{color:var(--sur-sombre-doux)}
 .poursuivre a:hover svg{stroke:var(--profond)}
 
 /* Retour en haut : l'emblème DuSol */
-.haut-page{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:67;width:58px;height:58px;border-radius:50%;border:0;padding:0;background:#fff;cursor:pointer;opacity:0;transform:translateY(18px) scale(.8);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.haut-page{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:67;width:58px;height:58px;border-radius:50%;border:0;padding:4px;background:transparent;cursor:pointer;opacity:0;transform:translateY(18px) scale(.8);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .haut-page.on{opacity:1;transform:none;pointer-events:auto}
-.haut-page img{width:100%;height:100%;border-radius:50%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.haut-page img{width:100%;height:100%;filter:drop-shadow(0 0 7px rgba(245,241,232,.45)) drop-shadow(0 6px 12px rgba(0,0,0,.55));transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
 .haut-page::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px dashed rgba(223,168,81,.8);animation:tourne 14s linear infinite}
 .haut-page .fl{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--or);display:grid;place-items:center;transition:transform .3s}
 .haut-page .fl svg{width:12px;height:12px;fill:none;stroke:var(--profond);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -566,7 +566,8 @@ footer.site .bas a{color:var(--sur-sombre-doux)}
 .sceau{position:relative;width:clamp(200px,22vw,290px);aspect-ratio:1;margin-top:clamp(36px,5vw,60px)}
 .sceau .anneau-texte{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform}
 .sceau text{font:800 16.5px var(--font);letter-spacing:3px;fill:var(--or)}
-.sceau img{position:absolute;inset:21%;width:58%;height:58%;border-radius:50%;box-shadow:0 22px 50px -12px rgba(0,0,0,.65);animation:respire 6s ease-in-out infinite}
+.sceau::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,rgba(245,241,232,.16),rgba(245,241,232,0) 70%)}
+.sceau img{position:absolute;inset:20%;width:60%;height:60%;filter:drop-shadow(0 0 14px rgba(245,241,232,.22)) drop-shadow(0 18px 28px rgba(0,0,0,.5));animation:respire 6s ease-in-out infinite}
 @keyframes respire{50%{transform:scale(1.035)}}
 @media (max-width:900px){.sceau{margin-inline:auto}}
 
@@ -638,21 +639,23 @@ a.dom .plus{font-size:14px;font-weight:700;color:var(--or)}
 /* Carte du Togo */
 .carte-sec{--bg:var(--vert-nuit)}
 .carte-sec .grille{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,6vw,96px);align-items:center}
-.carte-togo{width:100%;max-width:330px;justify-self:center;overflow:visible}
+.carte-togo{width:100%;max-width:300px;max-height:min(78vh,760px);justify-self:center;overflow:visible;display:block;margin-inline:auto}
+.carte-togo .frontiere path{fill:none;stroke:var(--or);stroke-width:5;stroke-linejoin:round;opacity:.55}
+.carte-togo .ville{fill:var(--creme);pointer-events:none}
 .carte-togo .reg{cursor:pointer;opacity:0;transform:translateY(-14px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1),filter .3s}
 .carte-togo.pousse .reg{opacity:1;transform:none}
 .carte-togo.pousse .reg:nth-of-type(2){transition-delay:.12s}.carte-togo.pousse .reg:nth-of-type(3){transition-delay:.24s}.carte-togo.pousse .reg:nth-of-type(4){transition-delay:.36s}.carte-togo.pousse .reg:nth-of-type(5){transition-delay:.48s}
-.carte-togo .reg path{stroke:var(--vert-nuit);stroke-width:2.5;transition:fill .3s}
+.carte-togo .reg path{stroke:var(--vert-nuit);stroke-width:1.6;stroke-linejoin:round;transition:fill .3s}
 .carte-togo .reg.ppss path{fill:#6E8F4E}.carte-togo .reg.amb path{fill:#4F6A3B}.carte-togo .reg.siege path{fill:#8A6A3C}
 .carte-togo .reg:hover path,.carte-togo .reg.choisie path{fill:var(--or)}
-.carte-togo .reg text{font:800 11px var(--font);letter-spacing:.08em;fill:var(--creme);text-transform:uppercase;pointer-events:none}
+.carte-togo .reg text{font:800 13px var(--font);letter-spacing:.08em;fill:var(--creme);text-transform:uppercase;pointer-events:none}
 .carte-togo .reg.choisie text,.carte-togo .reg:hover text{fill:var(--profond)}
 .carte-togo .contour{fill:none;stroke:var(--or);stroke-width:1.5;stroke-dasharray:4 5;opacity:.6}
 .carte-togo .ville circle{fill:var(--creme)}
 .carte-togo .lome circle.p{fill:none;stroke:var(--or);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
-.carte-togo .lome text{font:800 12px var(--font);fill:var(--or)}
-.carte-togo .mer{font:600 10px var(--font);fill:var(--sur-sombre-doux);letter-spacing:.14em;text-transform:uppercase}
+.carte-togo .lome text{font:800 14px var(--font);fill:var(--or)}
+.carte-togo .mer{font:600 12px var(--font);fill:var(--sur-sombre-doux);letter-spacing:.14em;text-transform:uppercase}
 .fiche-region{margin-top:30px;padding:26px 28px;border-radius:20px;background:rgba(245,241,232,.06);border:1px solid var(--filet-sombre);display:grid;gap:6px}
 .fiche-region .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
 .fiche-region b{font-size:clamp(28px,3vw,40px);color:var(--creme);letter-spacing:-.02em;line-height:1.1}

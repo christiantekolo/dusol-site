@@ -225,7 +225,7 @@ def page(nom_fichier):
 {principal}
 </main>
 {pied()}
-<button class="haut-page" id="haut" type="button" aria-label="Revenir en haut de la page"><img src="logos/favicon.png" alt="" width="58" height="58"><span class="fl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5"/></svg></span></button>
+<button class="haut-page" id="haut" type="button" aria-label="Revenir en haut de la page"><img src="logos/embleme.png" alt="" width="58" height="58"><span class="fl" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5"/></svg></span></button>
 <script src="assets/js/dusol.js?v={VERSION}" defer></script>
 </body>
 </html>

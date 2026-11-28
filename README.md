@@ -35,6 +35,8 @@ Les pages à la racine sont **générées** : ne les modifiez pas directement.
 
    Le script écrit les pages, `sitemap.xml` et `robots.txt`. Il nécessite Python 3 et Pillow.
 
+Carte du Togo : limites régionales geoBoundaries, d'après © contributeurs d'OpenStreetMap (ODbL).
+
 Styles : `assets/css/dusol.css`. Comportements (jeu de semis, carte, ODD, module de don…) : `assets/js/dusol.js`.
 
 ## À compléter
