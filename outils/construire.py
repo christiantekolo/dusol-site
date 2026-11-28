@@ -37,7 +37,7 @@ ACTUALITES = RACINE / "contenu" / "actualites"
 
 _cname = RACINE / "CNAME"
 _domaine = _cname.read_text().strip() if _cname.exists() else ""
-URL = f"https://{_domaine}/" if _domaine else "https://christiantekolo.github.io/dusol-site/"
+URL = f"https://{_domaine}/" if _domaine else "https://dusol-global.github.io/dusol-site/"
 CHEMIN = "/" if _domaine else "/dusol-site/"
 # Numéro de version des feuilles de style et scripts : change seulement quand leur contenu change.
 VERSION = hashlib.sha1((RACINE / "assets/css/dusol.css").read_bytes() + (RACINE / "assets/js/dusol.js").read_bytes()).hexdigest()[:10]
